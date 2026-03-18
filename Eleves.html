@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduCongo - Tableau de bord Élève</title>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #f6ad55;
+            --light: #ffffff;
+            --gray: #f1f5f9;
+            --dark: #2d3748;
+            --danger: #e53e3e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--gray);
+            color: var(--dark);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .header {
+            background-color: var(--primary);
+            color: var(--light);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .hamburger-menu {
+            position: relative;
+            display: inline-block;
+            margin-left: auto;
+        }
+
+        .hamburger-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .hamburger-btn span {
+            display: block;
+            width: 25px;
+            height: 3px;
+            background-color: white;
+            border-radius: 3px;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            min-width: 280px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            z-index: 1000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+        }
+
+        .menu-section {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .menu-section h4 {
+            margin-bottom: 10px;
+            color: #1a365d;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .menu-option {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            cursor: pointer;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+            margin-left: auto;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 20px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #f6ad55;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        .dashboard {
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-profile-pic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 20px;
+            border: 3px solid var(--secondary);
+        }
+
+        .dashboard-header h2 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .user-welcome {
+            color: var(--light);
+            font-size: 1.1rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-item {
+            background-color: var(--light);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid var(--primary);
+        }
+
+        .dashboard-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .dashboard-item h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .dashboard-item p {
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .feature-detail {
+            display: none;
+            background-color: var(--light);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feature-detail.active {
+            display: block;
+        }
+
+        .feature-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .feature-header h2 {
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--light);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: var(--dark);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: var(--light);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .info-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-item label {
+            font-weight: 600;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .profile-picture-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .profile-picture {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        .btn-change-picture {
+            background-color: var(--primary);
+            color: var(--light);
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: var(--light);
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--gray);
+        }
+
+        .stat-card {
+            background-color: var(--light);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .stat-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .document-list {
+            list-style-type: none;
+        }
+
+        .document-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-download {
+            background-color: var(--primary);
+            color: var(--light);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            text-decoration: none;
+        }
+
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            background-color: var(--light);
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .notification-date {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .contact-info {
+            margin-top: 20px;
+        }
+
+        .contact-item {
+            margin-bottom: 15px;
+        }
+
+        .dark-mode {
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+
+        .dark-mode .header {
+            background-color: #2d3748;
+        }
+
+        .dark-mode .dashboard-item,
+        .dark-mode .feature-detail,
+        .dark-mode .stat-card,
+        .dark-mode .notification-item {
+            background-color: #2d3748;
+            color: #e2e8f0;
+        }
+
+        .dark-mode .dashboard-item h3,
+        .dark-mode .feature-header h2,
+        .dark-mode .stat-card h3 {
+            color: var(--secondary);
+        }
+
+        .dark-mode .dropdown-menu {
+            background-color: #2d3748;
+            color: #e2e8f0;
+        }
+
+        .dark-mode .info-item label,
+        .dark-mode .notification-title {
+            color: var(--secondary);
+        }
+
+        .dark-mode th {
+            background-color: var(--primary);
+        }
+
+        .dark-mode tr:nth-child(even) {
+            background-color: #4a5568;
+        }
+
+        /* Styles pour la liste des ressources */
+        .file-list {
+            max-height: 600px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            transition: background-color 0.2s;
+        }
+
+        .file-item:hover {
+            background-color: var(--gray);
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .file-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+        }
+
+        .file-info h4 {
+            margin: 0 0 5px 0;
+            color: var(--primary);
+        }
+
+        .file-info p {
+            margin: 2px 0;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.1);
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .alert-error {
+            background-color: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* Styles pour les ressources pédagogiques */
+        .resources-container {
+            margin-top: 20px;
+        }
+
+        .resource-item {
+            background-color: var(--light);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary);
+        }
+
+        .resource-item h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .resource-item p {
+            color: var(--dark);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .resource-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .resource-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .text-muted {
+            color: #718096;
+            font-style: italic;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="dashboard-header">
+            <img id="dashboardProfilePic" class="dashboard-profile-pic" src="/images/default-profile.png" alt="Photo de profil de l'élève">
+            <div>
+                <h2 style="color: var(--light);">🎓 Tableau de bord Élève</h2>
+                <span id="dashboardUserName" class="user-welcome">Chargement...</span>
+            </div>
+        </div>
+        
+        <div class="hamburger-menu">
+            <button class="hamburger-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="dropdown-menu">
+                <div class="menu-section">
+                    <h4>Langue</h4>
+                    <li class="translation-container" style="list-style: none; padding: 15px;">
+                        <div id="google_translate_element"></div>
+                    </li> 
+                </div>
+                
+                <div class="menu-section">
+                    <h4>Notifications</h4>
+                    <div class="menu-option">
+                        <span>Activer/Désactiver</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="notifications-toggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="menu-section">
+                    <h4>Thème</h4>
+                    <div class="menu-option">
+                        <span>Mode clair/Sombre</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="theme-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="menu-section">
+                    <h4>Actions</h4>
+                    <div class="menu-option" id="menuDeconnexion">
+                        <span>🚪 Déconnexion</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="dashboard" id="dashboardEleve">
+        <div id="featureDetail" class="feature-detail"></div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-item" data-feature="monProfil">
+                <h3>👤 Mon Profil</h3>
+                <p>Consulter et modifier mes informations personnelles et photo de profil</p>
+            </div>
+            <div class="dashboard-item" data-feature="mesResultats">
+                <h3>📊 Mes Résultats</h3>
+                <p>Consulter mes notes, bulletins et historique académique</p>
+            </div>
+            <div class="dashboard-item" data-feature="monEcole">
+                <h3>🏫 Mon École</h3>
+                <p>Informations sur mon établissement et contacts importants</p>
+            </div>
+            <div class="dashboard-item" data-feature="calendrier">
+                <h3>📅 Calendrier</h3>
+                <p>Dates d'examens, bulletins, vacances, événements</p>
+            </div>
+            <div class="dashboard-item" data-feature="identifiantMatricule">
+                <h3>Matricule</h3>
+                <p>Votre numéro matricule unique</p>
+            </div>
+            <div class="dashboard-item" data-feature="statistiquesPersonnelles">
+                <h3>📈 Statistiques personnelles</h3>
+                <p>Suivi des performances, graphiques</p>
+            </div>
+            <div class="dashboard-item" data-feature="contenusEducatifs">
+                <h3>📚 Exercices & Devoirs</h3>
+                <p>Accéder aux exercices, devoirs et ressources pédagogiques</p>
+            </div>
+            <div class="dashboard-item" data-feature="notifications">
+                <h3>🔔 Notifications</h3>
+                <p>Alerte SMS/email : code reçu, paiement validé, nouveau résultat, message école</p>
+            </div>
+            <div class="dashboard-item" data-feature="supportAide">
+                <h3>🛠️ Support / Aide</h3>
+                <p>Contacter EduCongo, poser une question</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+//=======================================================================
+        // Vérifier si l'utilisateur est connecté
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("🔍 Vérification de l'authentification...");
+           
+            // Récupérer les informations de connexion
+            const token = localStorage.getItem('token');
+            const userType = localStorage.getItem('userType');
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+           
+            console.log("📋 État de connexion:", {
+                token: token ? "Présent" : "Absent",
+                userType: userType,
+                isLoggedIn: isLoggedIn
+            });
+           
+            // Vérifier si l'utilisateur est connecté
+            if (!token || !isLoggedIn || isLoggedIn !== 'true') {
+                console.log("❌ Non authentifié, redirection vers l'accueil");
+                alert('Vous devez être connecté pour accéder à cette page.');
+                window.location.href = '/acceuil educongo .html';
+                return;
+            }
+           
+            // Vérifier que c'est un élève
+            const rolesAutorises = ['student', 'teacher', 'school_admin', 'super_admin'];
+            if (!rolesAutorises.includes(userType)) {
+                console.log("❌ Accès refusé pour ce rôle sur la page Élève:", userType);
+                // Si l'utilisateur n'a aucun de ces rôles, on le redirige vers sa page appropriée
+                if (userType === 'teacher') window.location.href = '/Enseignant.html';
+                else if (userType === 'school_admin') window.location.href = '/Ecole.html';
+                else if (userType === 'super_admin') window.location.href = '/super admn.html';
+                else window.location.href = '/acceuil educongo .html';
+                return;
+            }
+           
+            console.log("✅ Authentification valide");
+           
+            // Vérifier le token avec le serveur
+            fetch('/api/auth/check', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success || !data.is_authenticated) {
+                    console.log("❌ Token invalide côté serveur");
+                    alert('Votre session a expiré. Veuillez vous reconnecter.');
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    window.location.href = '/acceuil educongo .html';
+                } else {
+                    console.log("✅ Token valide côté serveur");
+                    // Continuer l'initialisation du dashboard
+                    initializeStudentDashboard();
+                }
+            })
+            .catch(error => {
+                console.error("⚠️ Erreur de vérification du token:", error);
+                // En cas d'erreur, continuer quand même mais avec un avertissement
+                alert('Attention: Impossible de vérifier la session. Fonctionnalités limitées.');
+                initializeStudentDashboard();
+            });
+        });
+
+        // Initialiser le tableau de bord élève
+        function initializeStudentDashboard() {
+            // Charger les informations de l'élève
+            loadStudentProfile();
+            
+            // Initialiser le menu hamburger
+            initializeHamburgerMenu();
+            
+            // Gestionnaires pour les éléments du tableau de bord
+            document.querySelectorAll('.dashboard-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const feature = this.getAttribute('data-feature');
+                    showFeatureDetail(feature);
+                });
+            });
+        }
+
+        // Initialiser le menu hamburger
+        function initializeHamburgerMenu() {
+            const hamburgerBtn = document.querySelector('.hamburger-btn');
+            const dropdownMenu = document.querySelector('.dropdown-menu');
+            const themeToggle = document.getElementById('theme-toggle');
+            const notificationsToggle = document.getElementById('notifications-toggle');
+            const menuDeconnexion = document.getElementById('menuDeconnexion');
+            
+            if (hamburgerBtn) {
+                hamburgerBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('active');
+                });
+                
+                document.addEventListener('click', function(e) {
+                    if (!hamburgerBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                        dropdownMenu.classList.remove('active');
+                    }
+                });
+            }
+            
+            // Gestion du thème
+            if (themeToggle) {
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'dark') {
+                    document.body.classList.add('dark-mode');
+                    themeToggle.checked = true;
+                }
+                
+                themeToggle.addEventListener('change', function() {
+                    if (this.checked) {
+                        document.body.classList.add('dark-mode');
+                        localStorage.setItem('theme', 'dark');
+                    } else {
+                        document.body.classList.remove('dark-mode');
+                        localStorage.setItem('theme', 'light');
+                    }
+                });
+            }
+            
+            // Gestion de la déconnexion
+            if (menuDeconnexion) {
+                menuDeconnexion.addEventListener('click', function() {
+                    handleLogout();
+                });
+            }
+        }
+
+        // Charger le profil de l'élève
+        function loadStudentProfile() {
+            const token = localStorage.getItem('token');
+            
+            console.log("📡 Chargement du profil étudiant...");
+            
+            fetch('/api/student/profile', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => {
+                console.log("Réponse API profile:", response.status);
+                if (!response.ok) {
+                    throw new Error('Erreur réseau lors du chargement du profil');
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Données du profil:", data);
+                
+                if (data.success) {
+                    // Mettre à jour l'interface utilisateur
+                    const fullName = `${data.prenom || ''} ${data.nom || ''} ${data.postnom || ''}`.trim();
+                    document.getElementById('dashboardUserName').textContent = `Bienvenue, ${fullName}`;
+                    
+                    if (data.profile_pic && data.profile_pic !== '/images/default-profile.png') {
+                        document.getElementById('dashboardProfilePic').src = data.profile_pic;
+                    }
+                    
+                    console.log("✅ Profil chargé avec succès:", fullName);
+                } else {
+                    console.error("❌ Erreur dans la réponse API:", data.error);
+                    document.getElementById('dashboardUserName').textContent = 'Erreur de chargement du profil';
+                }
+            })
+            .catch(error => {
+                console.error('❌ Erreur lors du chargement du profil:', error);
+                document.getElementById('dashboardUserName').textContent = 'Erreur de chargement';
+            });
+        }
+
+        // Gérer la déconnexion
+        function handleLogout() {
+            if(confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                const token = localStorage.getItem('token');
+                
+                if (token) {
+                    fetch('/api/auth/logout', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log("Déconnexion API:", data);
+                    })
+                    .catch(error => console.log("Erreur lors de la déconnexion API:", error));
+                }
+                
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = 'acceuil educongo .html';
+            }
+        }
+
+        // Afficher le détail d'une fonctionnalité
+        function showFeatureDetail(feature) {
+            const dashboardGrid = document.querySelector('.dashboard-grid');
+            const featureDetail = document.getElementById('featureDetail');
+            
+            dashboardGrid.style.display = 'none';
+            featureDetail.classList.add('active');
+            
+            let content = '';
+            
+            switch(feature) {
+                case 'monProfil':
+                    content = generateProfileContent();
+                    break;
+                case 'mesResultats':
+                    content = generateResultsContent();
+                    break;
+                case 'monEcole':
+                    content = generateSchoolContent();
+                    break;
+                case 'calendrier':
+                    content = generateCalendarContent();
+                    break;
+                case 'identifiantMatricule':
+                    content = generateIdContent();
+                    break;
+                case 'statistiquesPersonnelles':
+                    content = generateStatsContent();
+                    break;
+                case 'contenusEducatifs':
+                    content = generateExercisesContent();
+                    break;
+                case 'ressources':
+                    content = generateResourcesContent();
+                    break;
+                case 'orientationScolaire':
+                    content = generateOrientationContent();
+                    break;
+                case 'notifications':
+                    content = generateNotificationsContent();
+                    break;
+                case 'documents':
+                    content = generateDocumentsContent();
+                    break;
+                case 'supportAide':
+                    content = generateSupportContent();
+                    break;
+                default:
+                    content = `<div class="feature-header">
+                        <h2>Fonctionnalité</h2>
+                        <button id="btnBack" class="btn btn-primary">← Retour</button>
+                    </div>
+                    <p>Fonctionnalité en développement.</p>`;
+            }
+            
+            featureDetail.innerHTML = content;
+            
+            // Ajouter un gestionnaire pour le bouton de retour
+            const backBtn = document.getElementById('btnBack');
+            if (backBtn) {
+                backBtn.addEventListener('click', function() {
+                    featureDetail.classList.remove('active');
+                    dashboardGrid.style.display = 'grid';
+                });
+            }
+
+            // Charger les données depuis le backend
+            loadFeatureData(feature);
+        }
+
+        // Charger les données depuis le backend
+        function loadFeatureData(feature) {
+            switch(feature) {
+                case 'monProfil':
+                    loadProfileData();
+                    break;
+                case 'mesResultats':
+                    loadStudentResults();
+                    break;
+                case 'monEcole':
+                    loadSchoolInfo();
+                    break;
+                case 'calendrier':
+                    loadStudentCalendar();
+                    break;
+                case 'identifiantMatricule':
+                    loadStudentId();
+                    break;
+                case 'statistiquesPersonnelles':
+                    loadStudentStatistics();
+                    break;
+                case 'contenusEducatifs':
+                    loadStudentExercises();
+                    break;
+                case 'ressources':
+                    loadStudentResources();
+                    break;
+                case 'orientationScolaire':
+                    loadStudentOrientation();
+                    break;
+                case 'notifications':
+                    loadStudentNotifications();
+                    break;
+                case 'documents':
+                    loadStudentDocuments();
+                    break;
+                case 'supportAide':
+                    loadFAQ();
+                    loadSupportRequests();
+                    break;
+            }
+        }
+
+        // Charger les données du profil
+        function loadProfileData() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/student/profile', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateProfileDisplay(data);
+                } else {
+                    console.error('Erreur chargement profil:', data.error);
+                    alert('Erreur lors du chargement du profil');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur chargement profil:', error);
+                alert('Erreur de connexion au serveur');
+            });
+        }
+
+        // Générer le contenu du profil
+        function generateProfileContent() {
+            return `
+                <div class="feature-header">
+                    <h2>👤 Mon Profil</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                </div>
+                <div class="profile-content">
+                    <div class="profile-picture-container">
+                        <img id="currentProfilePic" src="/images/default-profile.png" alt="Photo de profil" class="profile-picture">
+                        <input type="file" id="profilePicInput" accept="image/*" style="display: none;">
+                        <div class="btn-change-picture" onclick="document.getElementById('profilePicInput').click()">📸 Changer la photo</div>
+                    </div>
+                    <div class="info-item">
+                        <label>Nom complet</label>
+                        <span id="profileFullName">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Matricule</label>
+                        <span id="profileMatricule">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Classe</label>
+                        <span id="profileClass">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>École</label>
+                        <span id="profileSchool">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Adresse</label>
+                        <span id="profileAddress">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Téléphone/Email</label>
+                        <span id="profileContact">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Date de naissance</label>
+                        <span id="profileBirthDate">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Sexe</label>
+                        <span id="profileGender">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Nom du tuteur</label>
+                        <span id="profileTutor">Chargement...</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Mettre à jour l'affichage du profil
+        function updateProfileDisplay(data) {
+            console.log("Mise à jour du profil avec:", data);
+            
+            const fullName = `${data.prenom || ''} ${data.nom || ''} ${data.postnom || ''}`.trim();
+            document.getElementById('profileFullName').textContent = fullName || 'Non spécifié';
+            document.getElementById('profileMatricule').textContent = data.matricule || 'Non spécifié';
+            document.getElementById('profileClass').textContent = data.classe || 'Non spécifiée';
+            document.getElementById('profileSchool').textContent = data.nom_ecole || 'Non spécifiée';
+            document.getElementById('profileAddress').textContent = data.adresse || 'Non spécifiée';
+            document.getElementById('profileContact').textContent = data.contact_info || 'Non spécifié';
+            document.getElementById('profileBirthDate').textContent = data.date_naissance || 'Non spécifiée';
+            document.getElementById('profileGender').textContent = data.sexe || 'Non spécifié';
+            document.getElementById('profileTutor').textContent = data.tuteur || 'Non spécifié';
+            
+            if (data.profile_pic) {
+                document.getElementById('currentProfilePic').src = data.profile_pic;
+            }
+            
+            // Gestion du changement de photo
+            document.getElementById('profilePicInput').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (file.size > 2 * 1024 * 1024) {
+                        alert('La photo est trop volumineuse (max 2MB)');
+                        return;
+                    }
+                    
+                    const formData = new FormData();
+                    formData.append('photo', file);
+                    
+                    const token = localStorage.getItem('token');
+                    
+                    fetch('/api/student/profile/photo', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            document.getElementById('currentProfilePic').src = data.photoUrl;
+                            document.getElementById('dashboardProfilePic').src = data.photoUrl;
+                            alert('Photo de profil mise à jour avec succès!');
+                        } else {
+                            alert('Erreur lors de la mise à jour de la photo');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur lors du téléchargement de la photo:', error);
+                        alert('Erreur lors du téléchargement de la photo');
+                    });
+                }
+            });
+        }
+
+        // Générer le contenu des résultats
+        function generateResultsContent() {
+            return `
+                <div class="feature-header">
+                    <h2>📊 Mes Résultats</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                </div>
+                <div class="results-content">
+                    <p>Voici vos résultats publiés par vos enseignants :</p>
+                    <div class="table-container">
+                        <table id="resultsTable">
+                            <thead>
+                                <tr>
+                                    <th>Matière</th>
+                                    <th>Note</th>
+                                    <th>Enseignant</th>
+                                    <th>Date</th>
+                                    <th>Classe</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5">Chargement des résultats...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Charger les résultats de l'élève
+        function loadStudentResults() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/student/results', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderStudentResults(data.results);
+                } else {
+                    console.error('Erreur chargement résultats:', data.error);
+                    const tbody = document.querySelector('#resultsTable tbody');
+                    tbody.innerHTML = '<tr><td colspan="5">Erreur de chargement des résultats</td></tr>';
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement des résultats:', error);
+                const tbody = document.querySelector('#resultsTable tbody');
+                tbody.innerHTML = '<tr><td colspan="5">Erreur de connexion au serveur</td></tr>';
+            });
+        }
+
+        // Afficher les résultats de l'élève
+        function renderStudentResults(results) {
+            const tbody = document.querySelector('#resultsTable tbody');
+            
+            if (!results || results.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5">Aucun résultat disponible pour le moment</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = results.map(result => `
+                <tr>
+                    <td>${result.matiere || 'Non spécifiée'}</td>
+                    <td>${result.note ? result.note + '/20' : 'Non noté'}</td>
+                    <td>${result.enseignant || 'Non spécifié'}</td>
+                    <td>${result.date || 'Non spécifiée'}</td>
+                    <td>${result.classe || 'Non spécifiée'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Générer le contenu de l'école
+        function generateSchoolContent() {
+            return `
+                <div class="feature-header">
+                    <h2>🏫 Mon École</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                </div>
+                <div class="school-content">
+                    <div class="info-item">
+                        <label>Nom de l'établissement</label>
+                        <span id="schoolName">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Directeur</label>
+                        <span id="schoolDirector">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Adresse</label>
+                        <span id="schoolAddress">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Téléphone</label>
+                        <span id="schoolPhone">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Email</label>
+                        <span id="schoolEmail">Chargement...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Site web</label>
+                        <span id="schoolWebsite">Chargement...</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Charger les informations de l'école
+        function loadSchoolInfo() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/student/school', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('schoolName').textContent = data.nom || 'Non spécifié';
+                    document.getElementById('schoolDirector').textContent = data.directeur || 'Non spécifié';
+                    document.getElementById('schoolAddress').textContent = data.adresse || 'Non spécifiée';
+                    document.getElementById('schoolPhone').textContent = data.telephone || 'Non spécifié';
+                    document.getElementById('schoolEmail').textContent = data.email || 'Non spécifié';
+                    document.getElementById('schoolWebsite').textContent = data.website || 'Non spécifié';
+                } else {
+                    console.error('Erreur chargement infos école:', data.error);
+                    document.getElementById('schoolName').textContent = 'Erreur de chargement';
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement des infos école:', error);
+                document.getElementById('schoolName').textContent = 'Erreur de connexion';
+            });
+        }
+
+        // Générer le contenu du calendrier
+        function generateCalendarContent() {
+            return `
+                <div class="feature-header">
+                    <h2>📅 Calendrier</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                </div>
+                <div class="calendar-content">
+                    <p>Calendrier publié par l'administration de l'école :</p>
+                    <div id="calendarEvents">
+                        Chargement...
+                    </div>
+                </div>
+            `;
+        }
+
+        // Charger le calendrier de l'élève
+        function loadStudentCalendar() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/calendar/visible', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderStudentCalendar(data.events);
+                } else {
+                    console.error('Erreur chargement calendrier:', data.error);
+                    document.getElementById('calendarEvents').innerHTML = '<p>Erreur de chargement du calendrier</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement du calendrier:', error);
+                document.getElementById('calendarEvents').innerHTML = '<p>Erreur de connexion au serveur</p>';
+            });
+        }
+        // Afficher le calendrier de l'élève
+        function renderStudentCalendar(events) {
+            const container = document.getElementById('calendarEvents');
+            
+            if (!events || events.length === 0) {
+                container.innerHTML = '<p>Aucun événement prévu pour le moment.</p>';
+                return;
+            }
+            
+            // CORRECTION ICI : Utilisation de 'titre' et 'type_evenement' pour correspondre au backend
+            let eventsHTML = events.map(event => `
+                <div class="info-item" style="border-left: 4px solid var(--primary); padding-left: 10px; margin-bottom: 10px;">
+                    <label>${event.titre || event.title || 'Événement sans titre'}</label>
+                    <span>📅 ${event.date || 'Date non spécifiée'}</span><br>
+                    <span style="font-size: 0.9em; color: #666;">📌 Type : ${event.type_evenement || event.type || 'Non spécifié'}</span>
+                </div>
+            `).join('');
+            
+            container.innerHTML = eventsHTML;
+        }
+
+        // Générer le contenu de l'identifiant
+        function generateIdContent() {
+            return `
+                <div class="feature-header">
+                    <h2>Matricule</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                </div>
+                <div class="id-content">
+                    <div class="info-item">
+                        <label>Matricule</label>
+                        <span id="studentMatricule">Chargement...</span>
+                    </div>
+                    <p><em>Ces identifiants sont uniques et vous identifient dans le système EduCongo.</em></p>
+                </div>
+            `;
+        }
+
+        // Charger l'identifiant de l'élève
+        function loadStudentId() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/student/profile', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('studentMatricule').textContent = data.matricule || 'Non spécifié';
+                    // Pour l'identifiant unique, nous devons récupérer les données étudiantes
+                    fetch('/api/student/profile', {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(studentData => {
+                        if (studentData.identifiant_unique) {
+                            document.getElementById('studentIdentifiant').textContent = studentData.identifiant_unique;
+                        } else {
+                            document.getElementById('studentIdentifiant').textContent = 'Non spécifié';
+                        }
+                    });
+                } else {
+                    console.error('Erreur chargement identifiants:', data.error);
+                    document.getElementById('studentMatricule').textContent = 'Erreur de chargement';
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement des identifiants:', error);
+                document.getElementById('studentMatricule').textContent = 'Erreur de connexion';
+            });
+        }
+
+        // Générer le contenu des statistiques
+        function generateStatsContent() {
+            return `
+                <div class="feature-header">
+                    <h2>📈 Statistiques personnelles</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                </div>
+                <div class="stats-content">
+                    <div class="stat-card">
+                        <h3>Moyenne générale</h3>
+                        <p id="averageGrade">Calcul en cours...</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Matière la mieux réussie</h3>
+                        <p id="bestSubject">Analyse en cours...</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Progression</h3>
+                        <p id="progress">Analyse en cours...</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Charger les statistiques de l'élève
+        function loadStudentStatistics() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/student/results', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.statistiques) {
+                    document.getElementById('averageGrade').textContent = data.statistiques.moyenne + '/20';
+                    // Pour la meilleure matière, nous analysons les résultats
+                    if (data.results && data.results.length > 0) {
+                        let bestSubject = '';
+                        let bestNote = 0;
+                        
+                        data.results.forEach(result => {
+                            if (result.note > bestNote) {
+                                bestNote = result.note;
+                                bestSubject = result.matiere;
+                            }
+                        });
+                        
+                        if (bestSubject) {
+                            document.getElementById('bestSubject').textContent = `${bestSubject} (${bestNote}/20)`;
+                        } else {
+                            document.getElementById('bestSubject').textContent = 'Pas assez de données';
+                        }
+                        
+                        document.getElementById('progress').textContent = `${data.results.length} note(s) enregistrée(s)`;
+                    } else {
+                        document.getElementById('bestSubject').textContent = 'Pas de notes disponibles';
+                        document.getElementById('progress').textContent = 'Aucune progression enregistrée';
+                    }
+                } else {
+                    document.getElementById('averageGrade').textContent = 'Pas de notes disponibles';
+                    document.getElementById('bestSubject').textContent = 'Pas de données';
+                    document.getElementById('progress').textContent = 'Aucune progression enregistrée';
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement des statistiques:', error);
+                document.getElementById('averageGrade').textContent = 'Erreur de calcul';
+                document.getElementById('bestSubject').textContent = 'Erreur de calcul';
+                document.getElementById('progress').textContent = 'Erreur de calcul';
+            });
+        }
+
+        // Générer le contenu des exercices
+        function generateExercisesContent() {
+            return `
+                <div class="feature-header">
+                    <h2>📚 Exercices & Devoirs</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                </div>
+                <div class="exercises-content">
+                    <p>Exercices et devoirs à télécharger :</p>
+                    <ul class="document-list" id="exercisesList">
+                        <li class="document-item">Chargement des exercices...</li>
+                    </ul>
+                    
+                    <div class="stat-card">
+                        <h3>Soumettre un exercice</h3>
+                        <div id="submitExerciseForm">
+                            <p>Sélectionnez d'abord un exercice pour pouvoir le soumettre.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Charger les exercices de l'élève
+        function loadStudentExercises() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/exercises/visible', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderStudentExercises(data.exercises);
+                } else {
+                    console.error('Erreur chargement exercices:', data.error);
+                    document.getElementById('exercisesList').innerHTML = 
+                        '<li class="document-item">Erreur de chargement des exercices</li>';
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement des exercices:', error);
+                document.getElementById('exercisesList').innerHTML = 
+                    '<li class="document-item">Erreur de connexion au serveur</li>';
+            });
+        }
+
+        // Afficher les exercices de l'élève
+        function renderStudentExercises(exercises) {
+            const container = document.getElementById('exercisesList');
+            
+            if (!exercises || exercises.length === 0) {
+                container.innerHTML = '<li class="document-item">Aucun exercice disponible pour le moment</li>';
+                return;
+            }
+            
+            container.innerHTML = exercises.map(exercise => `
+                <li class="document-item">
+                    <div>
+                        <strong>${exercise.titre || 'Sans titre'}</strong><br>
+                        <small>Par ${exercise.enseignant || 'Enseignant'} - ${exercise.date_creation || 'Date non spécifiée'}</small><br>
+                        <small>Date limite: ${exercise.date_limite || 'Non spécifiée'}</small>
+                    </div>
+                    <div>
+                        ${exercise.fichier_url ? 
+                            `<a href="${exercise.fichier_url}" class="btn-download" target="_blank">📥 Télécharger</a>` : 
+                            ''
+                        }
+                        <button class="btn btn-primary btn-sm" onclick="showSubmitForm(${exercise.id}, '${exercise.titre}')" 
+                                style="margin-left: 10px; padding: 4px 8px; font-size: 0.8rem;">
+                            📤 Soumettre
+                        </button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        // Afficher le formulaire de soumission d'exercice
+        window.showSubmitForm = function(exerciseId, exerciseTitle) {
+            const submitFormDiv = document.getElementById('submitExerciseForm');
+            submitFormDiv.innerHTML = `
+                <h4>Soumettre: ${exerciseTitle}</h4>
+                <input type="file" id="exerciseFile" accept=".pdf,.doc,.docx,.txt" style="margin: 10px 0;">
+                <button class="btn btn-primary" onclick="submitExercise(${exerciseId})">📤 Envoyer la soumission</button>
+                <div id="submitStatus" style="margin-top: 10px;"></div>
+            `;
+            
+            // Faire défiler jusqu'au formulaire
+            submitFormDiv.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // Soumettre un exercice
+        window.submitExercise = function(exerciseId) {
+            const fileInput = document.getElementById('exerciseFile');
+            const submitStatus = document.getElementById('submitStatus');
+            
+            if (!fileInput.files[0]) {
+                submitStatus.innerHTML = '<span style="color: red;">Veuillez sélectionner un fichier</span>';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('exercise_id', exerciseId);
+            
+            const token = localStorage.getItem('token');
+            
+            submitStatus.innerHTML = '<span style="color: blue;">Envoi en cours...</span>';
+            
+            fetch('/api/student/exercises/submit', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    submitStatus.innerHTML = '<span style="color: green;">✅ Exercice soumis avec succès!</span>';
+                    fileInput.value = '';
+                    
+                    // Recharger les exercices pour mettre à jour le statut
+                    loadStudentExercises();
+                } else {
+                    submitStatus.innerHTML = `<span style="color: red;">❌ Erreur: ${data.error || 'Erreur inconnue'}</span>`;
+                }
+            })
+            .catch(error => {
+                console.error('Erreur soumission exercice:', error);
+                submitStatus.innerHTML = '<span style="color: red;">❌ Erreur de connexion au serveur</span>';
+            });
+        };
+
+        // Fonction pour afficher les ressources pédagogiques (AJOUTÉE)
+        function generateResourcesContent() {
+            return `
+                <div class="feature-header">
+                    <h2>📚 Ressources Pédagogiques</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                </div>
+                
+                <div class="resources-container">
+                    <p>Ressources pédagogiques partagées par vos enseignants :</p>
+                    <div id="resourcesList">
+                        <div class="loading">Chargement des ressources...</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Charger les ressources pédagogiques de l'élève
+        function loadStudentResources() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/student/resources', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderStudentResources(data.resources);
+                } else {
+                    console.error('Erreur chargement ressources:', data.error);
+                    document.getElementById('resourcesList').innerHTML = 
+                        '<p class="alert alert-error">Erreur de chargement des ressources</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement des ressources:', error);
+                document.getElementById('resourcesList').innerHTML = 
+                    '<p class="alert alert-error">Erreur de connexion au serveur</p>';
+            });
+        }
+
+        // Afficher les ressources pédagogiques (FONCTION CRITIQUE AJOUTÉE)
+        function renderStudentResources(resources) {
+            const container = document.getElementById('resourcesList');
+            
+            if (!resources || resources.length === 0) {
+                container.innerHTML = '<p>Aucune ressource pédagogique disponible pour le moment.</p>';
+                return;
+            }
+            
+            container.innerHTML = resources.map(resource => `
+                <div class="resource-item">
+                    <h4>${resource.titre || 'Ressource sans titre'}</h4>
+                    ${resource.description ? `<p>${resource.description}</p>` : ''}
+                    <div class="resource-meta">
+                        ${resource.matiere ? `<span>📚 ${resource.matiere}</span>` : ''}
+                        ${resource.enseignant ? `<span>👨‍🏫 ${resource.enseignant}</span>` : ''}
+                        ${resource.date_creation ? `<span>📅 ${resource.date_creation}</span>` : ''}
+                        ${resource.classe ? `<span>🏫 ${resource.classe}</span>` : ''}
+                    </div>
+                    ${resource.fichier_url && resource.fichier_url !== '#' ? 
+                        `<a href="${resource.fichier_url}" target="_blank" class="btn btn-primary" onclick="downloadResource(${resource.id}, '${resource.titre}')">
+                            📥 Télécharger le document
+                        </a>` : 
+                        '<p class="text-muted">Document non disponible</p>'
+                    }
+                </div>
+            `).join('');
+        }
+
+        // Fonction pour télécharger une ressource
+        window.downloadResource = function(resourceId, resourceTitle) {
+            const token = localStorage.getItem('token');
+            
+            // Créer un lien de téléchargement
+            const downloadUrl = `/api/student/resources/${resourceId}/download`;
+            
+            // Créer un lien temporaire pour le téléchargement
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.setAttribute('download', `${resourceTitle}.pdf`);
+            link.setAttribute('target', '_blank');
+            
+            // Ajouter le token d'authentification via headers
+            fetch(downloadUrl, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                }
+                throw new Error('Erreur de téléchargement');
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+            })
+            .catch(error => {
+                console.error('Erreur lors du téléchargement:', error);
+                alert('Erreur lors du téléchargement du document');
+            });
+        };
+
+        // Fonction de retour au tableau de bord
+        window.backToDashboard = function() {
+            const featureDetail = document.getElementById('featureDetail');
+            const dashboardGrid = document.querySelector('.dashboard-grid');
+            
+            featureDetail.classList.remove('active');
+            dashboardGrid.style.display = 'grid';
+        };
+
+        // Générer le contenu de l'orientation
+        function generateOrientationContent() {
+            return `
+                <div class="feature-header">
+                    <h2>🧠 Orientation Scolaire</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                </div>
+                <div class="orientation-content">
+                    <div class="stat-card">
+                        <h3>Conseils d'orientation</h3>
+                        <p id="orientationAdvice">Chargement...</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Filières disponibles</h3>
+                        <div id="orientationFields">Chargement...</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Test d'orientation</h3>
+                        <button class="btn btn-primary" onclick="startOrientationTest()">Commencer le test</button>
+                        <div id="testContainer" style="display: none; margin-top: 20px;">
+                            <div id="testQuestions"></div>
+                            <button class="btn btn-success" onclick="submitOrientationTest()" style="margin-top: 20px;">Soumettre les réponses</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Charger l'orientation de l'élève
+        function loadStudentOrientation() {
+            const token = localStorage.getItem('token');
+            
+            // Charger les conseils d'orientation
+            fetch('/api/student/orientation/advice', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const adviceElement = document.getElementById('orientationAdvice');
+                    if (data.advice && Array.isArray(data.advice)) {
+                        adviceElement.innerHTML = data.advice.map(item => `<p>• ${item}</p>`).join('');
+                        if (data.moyenne_generale) {
+                            adviceElement.innerHTML += `<p><strong>Moyenne générale: ${data.moyenne_generale}/20</strong></p>`;
+                        }
+                    } else {
+                        adviceElement.textContent = data.advice || 'Aucun conseil disponible pour le moment.';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Erreur chargement conseils:', error);
+                document.getElementById('orientationAdvice').textContent = 'Erreur de chargement des conseils';
+            });
+            
+            // Charger les filières d'orientation
+            fetch('/api/student/orientation/fields', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.fields) {
+                    const fieldsElement = document.getElementById('orientationFields');
+                    fieldsElement.innerHTML = data.fields.map(field => `
+                        <div style="margin-bottom: 15px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;">
+                            <strong>${field.nom}</strong><br>
+                            <small>${field.description}</small><br>
+                            <small>Note minimale: ${field.note_minimale}/20</small>
+                        </div>
+                    `).join('');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur chargement filières:', error);
+                document.getElementById('orientationFields').textContent = 'Erreur de chargement des filières';
+            });
+        }
+
+        // Démarrer le test d'orientation
+        window.startOrientationTest = function() {
+            const token = localStorage.getItem('token');
+            const testContainer = document.getElementById('testContainer');
+            const testQuestions = document.getElementById('testQuestions');
+            
+            fetch('/api/student/orientation/test', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.questions) {
+                    testQuestions.innerHTML = data.questions.map((question, index) => `
+                        <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 5px;">
+                            <strong>Question ${index + 1}: ${question.question}</strong><br>
+                            ${question.reponses.map((response, respIndex) => `
+                                <div style="margin: 5px 0;">
+                                    <input type="radio" id="q${index}_r${respIndex}" name="q${index}" value="${respIndex}">
+                                    <label for="q${index}_r${respIndex}">${response}</label>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `).join('');
+                    
+                    testContainer.style.display = 'block';
+                    testContainer.scrollIntoView({ behavior: 'smooth' });
+                }
+            })
+            .catch(error => {
+                console.error('Erreur chargement test:', error);
+                alert('Erreur lors du chargement du test');
+            });
+        };
+
+        // Soumettre le test d'orientation
+        window.submitOrientationTest = function() {
+            const questions = document.querySelectorAll('[id^="q"]');
+            const responses = [];
+            
+            // Collecter les réponses
+            for (let i = 0; i < questions.length / 4; i++) { // 4 réponses par question
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected) {
+                    responses.push({
+                        question_id: i + 1,
+                        reponse: selected.nextElementSibling.textContent,
+                        score: parseInt(selected.value) + 1 // Score de 1 à 4
+                    });
+                }
+            }
+            
+            if (responses.length === 0) {
+                alert('Veuillez répondre au moins à une question');
+                return;
+            }
+            
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/student/orientation/save', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ responses: responses })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`Test soumis avec succès! Score total: ${data.total_score}\nConsultez les suggestions d'orientation.`);
+                    document.getElementById('testContainer').style.display = 'none';
+                    
+                    // Recharger les conseils d'orientation
+                    loadStudentOrientation();
+                } else {
+                    alert('Erreur lors de la soumission du test');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur soumission test:', error);
+                alert('Erreur de connexion au serveur');
+            });
+        };
+
+        // Générer le contenu des notifications
+        function generateNotificationsContent() {
+            return `
+                <div class="feature-header">
+                    <h2>🔔 Notifications</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                    <button class="btn btn-secondary" onclick="markAllNotificationsRead()" style="margin-left: 10px;">Marquer tout comme lu</button>
+                </div>
+                <div class="notifications-content">
+                    <p>Annonces publiées par l'administration de l'école :</p>
+                    <div id="notificationsList">
+                        Chargement des notifications...
+                    </div>
+                </div>
+            `;
+        }
+
+        // Charger les notifications de l'élève
+        function loadStudentNotifications() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/student/notifications', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderStudentNotifications(data.notifications);
+                } else {
+                    console.error('Erreur chargement notifications:', data.error);
+                    document.getElementById('notificationsList').innerHTML = 
+                        '<p>Erreur de chargement des notifications</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement des notifications:', error);
+                document.getElementById('notificationsList').innerHTML = 
+                        '<p>Erreur de connexion au serveur</p>';
+            });
+        }
+
+        // Afficher les notifications de l'élève
+        function renderStudentNotifications(notifications) {
+            const container = document.getElementById('notificationsList');
+            
+            if (!notifications || notifications.length === 0) {
+                container.innerHTML = '<p>Aucune notification pour le moment.</p>';
+                return;
+            }
+            
+            container.innerHTML = notifications.map(notification => `
+                <div class="notification-item" style="${notification.lue ? '' : 'border-left: 4px solid var(--primary);'}">
+                    <div class="notification-title">${notification.titre || 'Notification'}</div>
+                    <div class="notification-content">${notification.message || 'Aucun contenu'}</div>
+                    <div class="notification-date">${notification.date || 'Date non spécifiée'}</div>
+                    ${!notification.lue ? 
+                        `<button class="btn btn-sm" onclick="markNotificationRead(${notification.id})" style="margin-top: 5px; padding: 2px 8px; font-size: 0.8rem;">
+                            Marquer comme lu
+                        </button>` : 
+                        ''
+                    }
+                </div>
+            `).join('');
+        }
+
+        // Marquer une notification comme lue
+        window.markNotificationRead = function(notificationId) {
+            const token = localStorage.getItem('token');
+            
+            fetch(`/api/student/notifications/${notificationId}/read`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Recharger les notifications
+                    loadStudentNotifications();
+                }
+            })
+            .catch(error => {
+                console.error('Erreur marquer notification lue:', error);
+            });
+        };
+
+        // Marquer toutes les notifications comme lues
+        window.markAllNotificationsRead = function() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/notifications/mark-all-read', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Toutes les notifications ont été marquées comme lues');
+                    loadStudentNotifications();
+                }
+            })
+            .catch(error => {
+                console.error('Erreur marquer toutes lues:', error);
+            });
+        };
+
+        // Générer le contenu des documents
+        function generateDocumentsContent() {
+            return `
+                <div class="feature-header">
+                    <h2>📁 Documents</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                </div>
+                <div class="documents-content">
+                    <p>Documents officiels, circulaires et ressources partagées :</p>
+                    <ul class="document-list" id="documentsList">
+                        <li class="document-item">Chargement des documents...</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Charger les documents de l'élève
+        function loadStudentDocuments() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/student/documents', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderStudentDocuments(data.documents);
+                } else {
+                    console.error('Erreur chargement documents:', data.error);
+                    document.getElementById('documentsList').innerHTML = 
+                        '<li class="document-item">Erreur de chargement des documents</li>';
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement des documents:', error);
+                document.getElementById('documentsList').innerHTML = 
+                    '<li class="document-item">Erreur de connexion au serveur</li>';
+            });
+        }
+
+        // Afficher les documents de l'élève
+        function renderStudentDocuments(documents) {
+            const container = document.getElementById('documentsList');
+            
+            if (!documents || documents.length === 0) {
+                container.innerHTML = '<li class="document-item">Aucun document disponible pour le moment</li>';
+                return;
+            }
+            
+            container.innerHTML = documents.map(document => `
+                <li class="document-item">
+                    <div>
+                        <strong>${document.titre || 'Document sans titre'}</strong><br>
+                        <small>${document.type || 'Document'} - ${document.date_creation || 'Date non spécifiée'}</small>
+                    </div>
+                    ${document.fichier_url ? 
+                        `<a href="${document.fichier_url}" class="btn-download" target="_blank" download>Télécharger</a>` : 
+                        '<span class="btn-download" style="background-color: #ccc; cursor: not-allowed;">Non disponible</span>'
+                    }
+                </li>
+            `).join('');
+        }
+
+        // Générer le contenu du support
+        function generateSupportContent() {
+            return `
+                <div class="feature-header">
+                    <h2>🛠️ Support / Aide</h2>
+                    <button id="btnBack" class="btn btn-primary">← Retour</button>
+                </div>
+                <div class="support-content">
+                    <p>Pour toute question ou problème, contactez EduCongo :</p>
+                    
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <label>Téléphone</label>
+                            <span>+243 XX XXX XXXX</span>
+                        </div>
+                        <div class="contact-item">
+                            <label>Email</label>
+                            <span>support@educongo.cd</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Questions fréquentes (FAQ)</h3>
+                        <div id="faqList">Chargement...</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Poser une question au support</h3>
+                        <div style="margin-bottom: 10px;">
+                            <label>Sujet:</label>
+                            <input type="text" id="supportSubject" placeholder="Sujet de votre question" style="width: 100%; padding: 8px; border: 1px solid #e2e8f0; border-radius: 4px; margin-bottom: 10px;">
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <label>Question:</label>
+                            <textarea id="supportQuestion" placeholder="Décrivez votre problème ou posez votre question..." rows="4" style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 4px;"></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="sendSupportQuestion()">Envoyer</button>
+                        <div id="supportStatus" style="margin-top: 10px;"></div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Mes demandes de support</h3>
+                        <div id="mySupportRequests">Chargement...</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Charger les FAQ
+        function loadFAQ() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/support/faq', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.faqs) {
+                    const faqList = document.getElementById('faqList');
+                    faqList.innerHTML = data.faqs.map(faq => `
+                        <div style="margin-bottom: 15px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;">
+                            <strong>Q: ${faq.question}</strong><br>
+                            <p>A: ${faq.reponse}</p>
+                        </div>
+                    `).join('');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur chargement FAQ:', error);
+                document.getElementById('faqList').textContent = 'Erreur de chargement des FAQ';
+            });
+        }
+
+        // Charger les demandes de support de l'utilisateur
+        function loadSupportRequests() {
+            const token = localStorage.getItem('token');
+            
+            fetch('/api/support/requests', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.requests) {
+                    const requestsDiv = document.getElementById('mySupportRequests');
+                    if (data.requests.length === 0) {
+                        requestsDiv.innerHTML = '<p>Aucune demande de support pour le moment.</p>';
+                    } else {
+                        requestsDiv.innerHTML = data.requests.map(request => `
+                            <div style="margin-bottom: 15px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;">
+                                <strong>${request.sujet || 'Sans sujet'}</strong>
+                                <span style="float: right; font-size: 0.8em; color: ${request.repondu ? 'green' : request.lu ? 'blue' : 'gray'}">
+                                    ${request.repondu ? '✅ Répondu' : request.lu ? '📖 Lu' : '📧 En attente'}
+                                </span><br>
+                                <small>${request.message.substring(0, 100)}${request.message.length > 100 ? '...' : ''}</small><br>
+                                <small>Date: ${request.date}</small>
+                            </div>
+                        `).join('');
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Erreur chargement demandes support:', error);
+                document.getElementById('mySupportRequests').textContent = 'Erreur de chargement';
+            });
+        }
+
+        // Envoyer une question au support
+        window.sendSupportQuestion = function() {
+            const subject = document.getElementById('supportSubject').value;
+            const question = document.getElementById('supportQuestion').value;
+            const statusDiv = document.getElementById('supportStatus');
+            const token = localStorage.getItem('token');
+            
+            if (!question.trim()) {
+                statusDiv.innerHTML = '<span style="color: red;">Veuillez saisir votre question.</span>';
+                return;
+            }
+            
+            statusDiv.innerHTML = '<span style="color: blue;">Envoi en cours...</span>';
+            
+            fetch('/api/support/question', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    sujet: subject || 'Question générale',
+                    question: question
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    statusDiv.innerHTML = '<span style="color: green;">✅ Question envoyée avec succès!</span>';
+                    document.getElementById('supportSubject').value = '';
+                    document.getElementById('supportQuestion').value = '';
+                    
+                    // Recharger les demandes
+                    loadSupportRequests();
+                } else {
+                    statusDiv.innerHTML = `<span style="color: red;">❌ Erreur: ${data.error || 'Erreur inconnue'}</span>`;
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors de l\'envoi de la question:', error);
+                statusDiv.innerHTML = '<span style="color: red;">❌ Erreur de connexion au serveur.</span>';
+            });
+        };
+    </script>
+
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'fr',
+                // On inclut les langues les plus courantes pour accélérer le chargement
+                includedLanguages: 'fr,en,sw,ln,kg,lua,zh-CN,ru,es,ar,de,pt,it',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <style>
+        /* Force le menu Google à être visible et propre */
+        .goog-te-gadget-simple {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid #444 !important;
+            padding: 6px !important;
+            border-radius: 4px !important;
+            cursor: pointer !important;
+            display: block !important;
+            width: 100% !important;
+        }
+        .goog-te-gadget-icon { display: none !important; } /* Cache le logo Google */
+        .goog-te-menu-value span { color: white !important; font-size: 13px !important; }
+        
+        /* Cache la barre de suggestion Google en haut */
+        .goog-te-banner-frame.skiptranslate { display: none !important; }
+        body { top: 0px !important; }
+        /* Conteneur de la section langue dans le menu */
+        .menu-section#language-section {
+            max-height: 200px; /* Hauteur maximale avant l'apparition du scroll */
+            overflow-y: auto;  /* Active la barre de défilement verticale */
+            padding-right: 5px; /* Espace pour la barre de défilement */
+        }
+   </style>
+
+</body>
+</html>

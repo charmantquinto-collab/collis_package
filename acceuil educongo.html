@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduCongo - Plateforme Éducative Complète</title>
+    <style>
+        /* Variables de couleurs */
+        :root {
+            --primary-blue: #1a365d;
+            --secondary-blue: #2d3748;
+            --accent-yellow: #ecc94b;
+            --white: #ffffff;
+            --light-gray: #f7fafc;
+            --dark-gray: #4a5568;
+            --success-green: #48bb78;
+            --error-red: #f56565;
+            --info-blue: #4299e1;
+        }
+
+        /* Styles généraux */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-gray);
+            color: var(--secondary-blue);
+            line-height: 1.6;
+        }
+
+        /* Écran de démarrage */
+        #splashScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--primary-blue);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .splash-logo {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 20px;
+            border-radius: 50%;
+            animation: splashZoom 2s ease-in-out;
+        }
+
+        .splash-text {
+            color: var(--white);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* En-tête */
+        header {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            margin-right: 15px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            color: var(--accent-yellow);
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Boutons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn.primary {
+            background-color: var(--accent-yellow);
+            color: var(--primary-blue);
+        }
+
+        .btn.primary:hover {
+            background-color: #d69e2e;
+            transform: translateY(-2px);
+        }
+
+        .btn.secondary {
+            background-color: var(--secondary-blue);
+            color: var(--white);
+        }
+
+        .btn.success {
+            background-color: var(--success-green);
+            color: var(--white);
+        }
+
+        .btn.info {
+            background-color: var(--info-blue);
+            color: var(--white);
+        }
+
+        .btn.center {
+            display: block;
+            margin: 20px auto;
+        }
+
+        /* Contenu principal */
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        section {
+            display: none;
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes splashZoom {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.5); }
+            100% { transform: scale(1); }
+        }
+
+        h2 {
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+            font-size: 28px;
+            border-bottom: 2px solid var(--accent-yellow);
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: var(--secondary-blue);
+            margin: 20px 0 15px;
+            font-size: 22px;
+        }
+
+        h4 {
+            color: var(--dark-gray);
+            margin: 15px 0 10px;
+            font-size: 18px;
+        }
+
+        /* Section Accueil */
+        .welcome-content {
+            margin-top: 20px;
+        }
+
+        .welcome-content p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .features-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .feature-card {
+            background-color: var(--light-gray);
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid var(--accent-yellow);
+        }
+
+        .feature-card h3 {
+            margin-top: 0;
+            color: var(--primary-blue);
+        }
+
+        .feature-card ul {
+            padding-left: 20px;
+        }
+
+        .feature-card li {
+            margin-bottom: 8px;
+        }
+
+        .quick-stats {
+            margin-top: 40px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 16px;
+        }
+
+        /* Formulaires */
+        form {
+            margin-top: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--secondary-blue);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent-yellow);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(236, 201, 75, 0.3);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 5px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+        }
+
+        .radio-option input {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        .date-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .date-group select {
+            flex: 1;
+        }
+
+        small {
+            color: var(--dark-gray);
+            font-size: 14px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        /* Classes disponibles */
+        .classes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .class-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .class-card:hover {
+            border-color: var(--accent-yellow);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .class-card.selected {
+            border-color: var(--success-green);
+            background-color: rgba(72, 187, 120, 0.1);
+        }
+
+        .class-card.full {
+            border-color: var(--error-red);
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .class-code {
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+        }
+
+        .class-name {
+            font-size: 14px;
+            color: var(--dark-gray);
+            margin-bottom: 10px;
+        }
+
+        .class-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--dark-gray);
+        }
+
+        .class-students {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .class-checkmark {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: var(--success-green);
+            font-size: 20px;
+            display: none;
+        }
+
+        .class-card.selected .class-checkmark {
+            display: block;
+        }
+
+        /* Upload de photo */
+        .profile-upload {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        #profilePreview {
+            max-width: 300px;
+            max-height: 400px;
+            margin: 15px auto;
+            display: none;
+            border: 2px dashed var(--accent-yellow);
+            border-radius: 5px;
+        }
+
+        /* Section confirmation finale */
+        .confirmation-message {
+            background-color: var(--success-green);
+            color: var(--white);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .confirmation-details {
+            background-color: var(--light-gray);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            width: 150px;
+            color: var(--primary-blue);
+        }
+
+        .detail-value {
+            flex: 1;
+        }
+
+        /* Politique de confidentialité */
+        .privacy-content {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .privacy-content h3 {
+            margin-top: 25px;
+            color: var(--primary-blue);
+        }
+
+        .privacy-content ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .acceptance-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: var(--light-gray);
+            border-radius: 8px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        /* Bouton de retour */
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .back-button:hover {
+            text-decoration: underline;
+        }
+
+        /* Messages d'erreur/succès */
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .alert.success {
+            background-color: rgba(72, 187, 120, 0.1);
+            color: var(--success-green);
+            border: 1px solid var(--success-green);
+        }
+
+        .alert.error {
+            background-color: rgba(245, 101, 101, 0.1);
+            color: var(--error-red);
+            border: 1px solid var(--error-red);
+        }
+
+        .alert.info {
+            background-color: rgba(66, 153, 225, 0.1);
+            color: var(--info-blue);
+            border: 1px solid var(--info-blue);
+        }
+
+        .alert.warning {
+            background-color: rgba(236, 201, 75, 0.1);
+            color: #d69e2e;
+            border: 1px solid #d69e2e;
+        }
+
+        /* Loader */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--accent-yellow);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 15px;
+            }
+
+            nav {
+                margin-top: 15px;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .features-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .classes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .detail-row {
+                flex-direction: column;
+            }
+            
+            .detail-label {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+        }
+        
+        /* Menu Hamburger Styles */
+        .hamburger-menu {
+            position: relative;
+            display: inline-block;
+            margin-left: auto;
+        }
+
+        .hamburger-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .hamburger-btn span {
+            display: block;
+            width: 25px;
+            height: 3px;
+            background-color: white;
+            border-radius: 3px;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            min-width: 280px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            z-index: 1000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+        }
+
+        .menu-section {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .menu-section h4 {
+            margin-bottom: 10px;
+            color: #1a365d;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .menu-option {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            cursor: pointer;
+        }
+
+        .menu-option i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+            margin-left: auto;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 20px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #ecc94b;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Thème sombre */
+        .dark-mode {
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+
+        .dark-mode header {
+            background-color: #2d3748;
+        }
+
+        .dark-mode section {
+            background-color: #2d3748;
+            color: #e2e8f0;
+        }
+
+        .dark-mode .feature-card {
+            background-color: #2d3748;
+            color: #e2e8f0;
+        }
+
+        .dark-mode .btn.secondary {
+            background-color: #2d3748;
+        }
+
+        .dark-mode input, .dark-mode select, .dark-mode textarea {
+            background-color: #4a5568;
+            color: white;
+            border-color: #718096;
+        }
+
+        .dark-mode .class-card {
+            border-color: #4a5568;
+            background-color: #2d3748;
+        }
+
+        .dark-mode .class-card.selected {
+            background-color: rgba(72, 187, 120, 0.2);
+        }
+
+        .dark-mode .confirmation-details {
+            background-color: #2d3748;
+        }
+
+        .dark-mode .detail-row {
+            border-bottom-color: #4a5568;
+        }
+
+        /* Menu hamburger texte jaune */
+        .menu-option span {
+            color: #ecc94b;
+            font-weight: 600;
+        }
+
+        .menu-section h4 {
+            color: #ecc94b !important;
+        }
+
+        /* Styles pour le mode sombre du menu */
+        .dark-mode .dropdown-menu {
+            background-color: #2d3748;
+        }
+
+        .dark-mode .menu-section {
+            border-bottom: 1px solid #4a5568;
+        }
+
+        .dark-mode .menu-section h4 {
+            color: #ecc94b !important;
+        }
+
+        .dark-mode .menu-option span {
+            color: #ecc94b;
+        }
+        
+    </style>
+</head>
+<body>
+    <div id="splashScreen">
+        <img src="logo edc.png" alt="Logo EduCongo" class="splash-logo">
+        <p class="splash-text">LMS Numerique</p>
+    </div>
+    
+    <header>
+        <div class="logo-container">
+            <img src="logo edc.png" alt="Logo EduCongo" class="logo"> 
+            <h1>EduCongo</h1>
+        </div>
+        
+        <!-- Menu Hamburger -->
+        <div class="hamburger-menu">
+            <button class="hamburger-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="dropdown-menu">
+                <div class="menu-section" id="language-section">
+                    <h4>Langue</h4>
+                    <div style="padding: 0 15px;">
+                        <li class="translation-container" style="list-style: none; padding: 15px;">
+                            <div id="google_translate_element"></div>
+                        </li>
+                    </div>
+                </div>
+
+                <div class="menu-section">
+                    <h4>Notifications</h4>
+                    <div class="menu-option">
+                        <span>Activer/Désactiver</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="notifications-toggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="menu-section">
+                    <h4>Thème</h4>
+                    <div class="menu-option">
+                        <span>Mode clair/Sombre</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="theme-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="menu-section">
+                    <h4>Actions</h4>
+                    <div class="menu-option" id="menuDeconnexion">
+                        <span>🚪 Déconnexion</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div style="text-align: center; padding: 20px;" id="buttonContainer">
+        <button id="btnInscriptionEleve" class="btn primary" style="margin: 10px;">🎓 S'inscrire</button>
+        <button id="btnConnexion" class="btn primary" style="margin: 10px;">🔐 Se connecter</button>
+    </div>
+
+    <main id="mainContent">
+        <!-- Section Accueil -->
+        <section id="accueil" class="active">
+            <h2>🏠 Bienvenue sur EduCongo !</h2>
+            <div class="welcome-content">
+                <p>Notre plateforme éducative complète pour la gestion scolaire en République Démocratique du Congo.</p>
+                
+                <div class="features-overview">
+                    <div class="feature-card">
+                        <h3>🎓 Pour les Élèves</h3>
+                        <ul>
+                            <li>Consulter vos résultats scolaires</li>
+                            <li>Accéder aux exercices et devoirs</li>
+                            <li>Gérer votre profil personnel</li>
+                            <li>Recevoir des orientations scolaires</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>👨‍🏫 Pour les Enseignants</h3>
+                        <ul>
+                            <li>Saisir les notes des élèves</li>
+                            <li>Créer des exercices et devoirs</li>
+                            <li>Gérer les classes et matières</li>
+                            <li>Suivre la progression des élèves</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🏫 Pour les Administrateurs</h3>
+                        <ul>
+                            <li>Gérer les établissements scolaires</li>
+                            <li>Publier des annonces importantes</li>
+                            <li>Superviser les activités</li>
+                            <li>Générer des rapports statistiques</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="quick-stats">
+                    <h3>📊 Statistiques en temps réel</h3>
+                    <div class="stats-grid" id="homeStats">
+                        <div class="stat-card">
+                            <div class="stat-value">---</div>
+                            <div class="stat-label">Élèves inscrits</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">---</div>
+                            <div class="stat-label">Enseignants actifs</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">---</div>
+                            <div class="stat-label">Écoles partenaires</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">---</div>
+                            <div class="stat-label">Résultats publiés</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Inscription Élève -->
+        <section id="inscriptionEleveForm" style="display: none;">
+            <a class="back-button" id="backToHomeFromInscription">← Retour à l'accueil</a>
+            <h2>🎓 Inscription Élève</h2>
+            
+            <!-- Étape 1: Informations personnelles -->
+            <form id="formEtape1">
+                <h3>📝 Informations personnelles</h3>
+                
+                <div class="alert error" id="errorEtape1"></div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nom">Nom:</label>
+                        <input type="text" id="nom" required placeholder="Votre nom de famille">
+                    </div>
+                    <div class="form-group">
+                        <label for="postnom">Postnom:</label>
+                        <input type="text" id="postnom" required placeholder="Votre postnom">
+                    </div>
+                    <div class="form-group">
+                        <label for="prenom">Prénom:</label>
+                        <input type="text" id="prenom" required placeholder="Votre prénom">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Sexe:</label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="sexe_masculin" name="sexe" value="masculin" required>
+                                <label for="sexe_masculin">Masculin</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="sexe_feminin" name="sexe" value="feminin" required>
+                                <label for="sexe_feminin">Féminin</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="dateNaissance">Date de naissance:</label>
+                        <div class="date-group">
+                            <select id="jourNaissance" required>
+                                <option value="">Jour</option>
+                                <!-- Les jours seront ajoutés par JavaScript -->
+                            </select>
+                            <select id="moisNaissance" required>
+                                <option value="">Mois</option>
+                                <option value="1">Janvier</option>
+                                <option value="2">Février</option>
+                                <option value="3">Mars</option>
+                                <option value="4">Avril</option>
+                                <option value="5">Mai</option>
+                                <option value="6">Juin</option>
+                                <option value="7">Juillet</option>
+                                <option value="8">Août</option>
+                                <option value="9">Septembre</option>
+                                <option value="10">Octobre</option>
+                                <option value="11">Novembre</option>
+                                <option value="12">Décembre</option>
+                            </select>
+                            <select id="anneeNaissance" required>
+                                <option value="">Année</option>
+                                <!-- Les années seront ajoutés par JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="nomtuteur">Nom du tuteur:</label>
+                    <input type="text" id="nomtuteur" required placeholder="Nom complet du tuteur">
+                </div>
+
+                <div class="form-group">
+                    <label for="adresse">Adresse:</label>
+                    <input type="text" id="adresse" required placeholder="Votre adresse complète">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="villeTerritoire">Ville/Territoire:</label>
+                        <input type="text" id="villeTerritoire" required placeholder="Votre ville ou territoire">
+                    </div>
+                    <div class="form-group">
+                        <label for="provinceTerritoire">Province:</label>
+                        <input type="text" id="provinceTerritoire" placeholder="Ex: Sud-Kivu" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nomEcole">Nom de l'institution:</label>
+                        <select id="nomEcole" required>
+                            <option value="">Chargement des écoles...</option>
+                            <!-- Les écoles seront chargées dynamiquement -->
+                        </select>
+                        <small>Si votre école n'apparaît pas, contactez l'administration</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="anneeScolaire">Année scolaire:</label>
+                        <input type="text" id="anneeScolaire" placeholder="Ex: 2024-2025" required>
+                    </div>
+                </div>
+
+                <div class="loader" id="loaderEtape1"></div>
+                <button type="submit" class="btn primary center">✅ Enregistrer et Continuer</button>
+            </form>
+
+            <!-- Étape 2: Sélection de la classe -->
+            <form id="formEtape2" style="display: none;">
+                <a class="back-button" id="backToEtape1">← Retour à l'étape précédente</a>
+                <h3>🏫 Sélection de la classe</h3>
+                
+                <div class="alert info" id="infoEtape2"></div>
+                <div class="alert error" id="errorEtape2"></div>
+
+                <div class="form-group">
+                    <label>Sélectionnez votre classe:</label>
+                    <div id="classesContainer">
+                        <div class="alert info">
+                            <p>Chargement des classes disponibles...</p>
+                        </div>
+                        <div class="loader" id="loaderClasses"></div>
+                    </div>
+                    <small>Cliquez sur une classe pour la sélectionner. Les classes complètes sont désactivées.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="anneeScolaireCode">Année scolaire pour matricule:</label>
+                    <input type="text" id="anneeScolaireCode" placeholder="Ex: 2025" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Type d'institution:</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="type_conventionne" name="typeEcole" value="conventionne" required checked>
+                            <label for="type_conventionne">Conventionné</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="type_nonConventionne" name="typeEcole" value="nonConventionne" required>
+                            <label for="type_nonConventionne">Non conventionné</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="loader" id="loaderEtape2"></div>
+                <button type="submit" class="btn primary center" onclick="submitStep2()">✅ Enregistrer et Continuer</button>
+            </form>
+
+            <!-- Étape 3: Mot de passe et photo -->
+            <form id="formEtape3" style="display: none;">
+                <a class="back-button" id="backToEtape2">← Retour à l'étape précédente</a>
+                <h3>🔐 Création du mot de passe et Photo de profil</h3>
+                
+                <div class="alert error" id="errorEtape3"></div>
+                
+                <div class="profile-upload">
+                    <h4>📸 Ajouter une photo de profil (facultatif)</h4>
+                    <img id="profilePreview" src="#" alt="Aperçu de la photo de profil">
+                    <label for="profilePicInput">Sélectionner une image:</label>
+                    <input type="file" id="profilePicInput" accept="image/jpeg, image/png, image/gif">
+                    <small>Format acceptés: JPG, PNG, GIF (max.600KO). La photo sera Redimensionnée en 100×100 px.</small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Mot de passe:</label>
+                        <input type="password" id="password" minlength="6" required 
+                               placeholder="Minimum 6 caractères">
+                        <small>Le mot de passe doit contenir au moins 6 caractères</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirmer le mot de passe:</label>
+                        <input type="password" id="confirmPassword" minlength="6" required 
+                               placeholder="Confirmer le mot de passe">
+                    </div>
+                </div>
+
+                <div class="loader" id="loaderEtape3"></div>
+                <button type="submit" class="btn primary center">✅ Enregistrer le mot de passe</button>
+            </form>
+
+            <!-- Étape 4: Contact -->
+            <form id="formEtape4" style="display: none;">
+                <a class="back-button" id="backToEtape3">← Retour à l'étape précédente</a>
+                <h3>📞 Contact</h3>
+                
+                <div class="alert error" id="errorEtape4"></div>
+                
+                <div class="form-group">
+                    <label for="contactInfo">Adresse e-mail ou numéro de téléphone:</label>
+                    <input type="text" id="contactInfo" required placeholder="email@exemple.com ou +243 XX XXX XXXX">
+                    <small>Cette information nous permet de vous contacter en cas de besoin</small>
+                </div>
+
+                <div class="loader" id="loaderEtape4"></div>
+                <button type="submit" class="btn primary center">✅ Enregistrer le contact et continuer</button>
+            </form>
+
+            <!-- Étape 5: Confirmation finale -->
+            <div id="confirmationFinale" style="display: none;">
+                <a class="back-button" id="backToEtape4">← Retour à l'étape précédente</a>
+                <h3>🎉 Inscription Finalisée !</h3>
+                <div class="confirmation-message">
+                    <p>Félicitations <span id="prenomConfirmation"></span> !</p>
+                    <p>Votre inscription a été enregistrée avec succès.</p>
+                </div>
+                
+                <div class="confirmation-details">
+                    <div class="detail-row">
+                        <div class="detail-label">Matricule :</div>
+                        <div class="detail-value" id="matriculeConfirmation"></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Nom complet :</div>
+                        <div class="detail-value" id="nomCompletConfirmation"></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Classe :</div>
+                        <div class="detail-value" id="classeConfirmation"></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">École :</div>
+                        <div class="detail-value" id="ecoleConfirmation"></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Année scolaire :</div>
+                        <div class="detail-value" id="anneeScolaireConfirmation"></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Type d'école :</div>
+                        <div class="detail-value" id="typeEcoleConfirmation"></div>
+                    </div>
+                </div>
+                
+                <div class="alert info">
+                    <p><strong>Important :</strong> Veuillez noter votre matricule et votre mot de passe. Vous pourrez maintenant vous connecter.</p>
+                </div>
+                
+                <div class="button-group">
+                    <button id="btnSeConnecter" class="btn primary">🔐 Se connecter maintenant</button>
+                    <button id="btnRetourAccueil" class="btn secondary">🏠 Retour à l'accueil</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Connexion -->
+        <section id="connexionForm" style="display: none;">
+            <a class="back-button" id="backToHomeFromConnexion">← Retour à l'accueil</a>
+            <h2>🔐 Connexion</h2>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="identifiantLogin">Identifiant (Matricule):</label>
+                    <input type="text" id="identifiantLogin" placeholder="Votre matricule" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="passwordLogin">Mot de passe:</label>
+                    <input type="password" id="passwordLogin" required placeholder="Votre mot de passe">
+                    <span class="forgot-password-link"><a href="#" id="forgotPasswordLink">🔑 Mot de passe oublié ?</a></span>
+                </div>
+
+                <button type="submit" class="btn primary center">🚀 Se connecter</button>
+            </form>
+
+            <form id="resetPasswordForm" style="display: none;">
+                <a class="back-button" id="backToLoginFromReset">← Retour à la connexion</a>
+                <h3>🔑 Réinitialiser le mot de passe</h3>
+                <p>Entrez votre identifiant. Un code de réinitialisation sera envoyé sur votre contact enregistré.</p>
+                
+                <div class="form-group">
+                    <label for="resetIdentifiant">Identifiant:</label>
+                    <input type="text" id="resetIdentifiant" required placeholder="Votre matricule">
+                </div>
+                
+                <button type="button" id="btnSendResetCode" class="btn primary center">📨 Envoyer le code</button>
+
+                <div id="enterResetCodeDiv" style="display: none;">
+                    <div class="form-group">
+                        <label for="resetCode">Code de réinitialisation:</label>
+                        <input type="text" id="resetCode" required placeholder="Code à 6 chiffres">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="newPassword">Nouveau mot de passe:</label>
+                        <input type="password" id="newPassword" minlength="6" required placeholder="Nouveau mot de passe">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmNewPassword">Confirmer le nouveau mot de passe:</label>
+                        <input type="password" id="confirmNewPassword" minlength="6" required placeholder="Confirmer le mot de passe">
+                    </div>
+                    
+                    <button type="button" id="btnResetPassword" class="btn success center">🔄 Réinitialiser le mot de passe</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Section Politique de Confidentialité -->
+        <section id="politiqueConfidentialiteSection" style="display: none;">
+            <a class="back-button" id="backToDashboardFromPrivacy">← Retour au tableau de bord</a>
+            <h2>📄 Politique de Confidentialité</h2>
+            
+            <div class="privacy-content">
+                <h3>Protection de vos données personnelles</h3>
+                <p>Chez EduCongo, nous nous engageons à protéger la vie privée de nos utilisateurs. Cette politique explique comment nous collectons, utilisons, partageons et protégeons vos informations personnelles.</p>
+
+                <h3>📋 Informations que nous collectons :</h3>
+                <ul>
+                    <li><strong>Informations d'identification :</strong> Nom, date de naissance, sexe, adresse</li>
+                    <li><strong>Informations scolaires :</strong> Matricule, école, classe, résultats académiques</li>
+                    <li><strong>Coordonnées :</strong> Numéro de téléphone, adresse e-mail des parents/tuteurs</li>
+                    <li><strong>Informations techniques :</strong> Adresse IP, type de navigateur collectées automatiquement pour améliorer nos services</li>
+                </ul>
+
+                <h3>🎯 Comment nous utilisons vos informations :</h3>
+                <ul>
+                    <li>Créer et gérer votre compte élève/enseignant/administrateur</li>
+                    <li>Afficher vos résultats scolaires et votre progression</li>
+                    <li>Faciliter la communication entre l'école, les élèves et les parents</li>
+                    <li>Améliorer et personnaliser votre expérience sur la plateforme</li>
+                    <li>Assurer la sécurité de nos services</li>
+                </ul>
+
+                <h3>🤝 Partage des informations :</h3>
+                <p>Vos informations ne sont partagées qu'avec les parties nécessaires à la fourniture de nos services (par exemple, votre école, vos enseignants). Nous ne vendons ni ne louons vos informations personnelles à des tiers à des fins de marketing.</p>
+
+                <h3>🔒 Sécurité des données :</h3>
+                <p>Nous mettons en œuvre des mesures de sécurité techniques et organisationnelles pour protéger vos données contre l'accès non autorisé, la modification, la divulgation ou la destruction.</p>
+
+                <h3>⚖️ Vos droits :</h3>
+                <p>Vous avez le droit d'accéder à vos données, de les corriger, de les supprimer ou de vous opposer à leur traitement, sous réserve des obligations légales et contractuelles.</p>
+
+                <div class="acceptance-section">
+                    <p><strong>En cliquant sur "Accepter et continuer", vous reconnaissez avoir lu et compris cette politique de confidentialité et vous consentez à la collecte et à l'utilisation de vos informations personnelles comme décrit ci-dessus.</strong></p>
+                    
+                    <div class="button-group">
+                        <button id="btnAccepterPolitique" class="btn success">✅ Accepter et continuer</button>
+                        <button id="btnRefuserPolitique" class="btn secondary">❌ Refuser</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Variables globales
+        let currentSection = 'accueil';
+        let currentInscriptionStep = 1;
+        let userMatricule = '';
+        let currentUserId = null;
+        let selectedSchool = null;
+        let selectedClasse = null;
+        let schoolsList = [];
+        let classesList = [];
+        let selectedClassCode = null;
+        
+        // Éléments DOM
+        const splashScreen = document.getElementById('splashScreen');
+        const mainContent = document.getElementById('mainContent');
+        const sections = document.querySelectorAll('main section');
+        const btnInscriptionEleve = document.getElementById('btnInscriptionEleve');
+        const btnConnexion = document.getElementById('btnConnexion');
+        const nomEcoleSelect = document.getElementById('nomEcole');
+        const classesContainer = document.getElementById('classesContainer');
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Masquer l'écran de démarrage après 3 secondes
+            setTimeout(() => {
+                splashScreen.style.opacity = '0';
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                    mainContent.style.display = 'block';
+                }, 500);
+            }, 3000);
+
+            // Initialiser les formulaires
+            initializeForms();
+            
+            // Initialiser les écouteurs d'événements
+            setupEventListeners();
+            
+            // Remplir les listes déroulantes de date
+            populateDateSelects();
+            
+            // Charger les statistiques réelles
+            loadRealStats();
+            
+            // Charger la liste des écoles
+            loadSchools();
+        });
+
+        // Fonction pour charger les écoles depuis l'API
+        async function loadSchools() {
+            try {
+                console.log('🔍 Chargement de la liste des écoles...');
+                const response = await fetch('/api/schools');
+                
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status}`);
+                }
+                
+                const schools = await response.json();
+                console.log('📋 Écoles reçues:', schools);
+                
+                // Vider la liste actuelle
+                nomEcoleSelect.innerHTML = '<option value="">Sélectionner votre école</option>';
+                
+                // Si pas d'écoles, afficher un message
+                if (!schools || schools.length === 0) {
+                    nomEcoleSelect.innerHTML = '<option value="">Aucune école disponible</option>';
+                    nomEcoleSelect.disabled = true;
+                    return;
+                }
+                
+                // Ajouter chaque école à la liste
+                schools.forEach(school => {
+                    const option = document.createElement('option');
+                    option.value = school.nom;
+                    option.textContent = `${school.nom} - ${school.ville || ''} (${school.province || ''})`;
+                    option.dataset.schoolData = JSON.stringify({
+                        id: school.id,
+                        matricule: school.matricule,
+                        nom: school.nom,
+                        ville: school.ville,
+                        province: school.province,
+                        province_educationnelle: school.province_educationnelle
+                    });
+                    nomEcoleSelect.appendChild(option);
+                });
+                
+                schoolsList = schools;
+                console.log(`✅ ${schools.length} écoles chargées`);
+                
+            } catch (error) {
+                console.error('❌ Erreur de chargement des écoles:', error);
+                nomEcoleSelect.innerHTML = '<option value="">Erreur de chargement</option>';
+                
+                // Afficher un message d'erreur
+                setTimeout(() => {
+                    alert('Impossible de charger la liste des écoles. Veuillez vérifier votre connexion internet ou contacter l\'administration.');
+                }, 1000);
+            }
+        }
+
+        // Fonction pour charger les classes d'une école
+        async function loadClassesForSchool(schoolMatricule) {
+            try {
+                console.log(`🔍 Chargement des classes pour l'école: ${schoolMatricule}`);
+                
+                // Afficher le loader
+                const loader = document.getElementById('loaderClasses');
+                const classesContainer = document.getElementById('classesContainer');
+                loader.style.display = 'block';
+                classesContainer.innerHTML = '<div class="alert info"><p>Chargement des classes disponibles...</p></div>';
+                
+                const response = await fetch(`/api/classes/available/${encodeURIComponent(schoolMatricule)}`);
+                
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('📋 Classes reçues:', data);
+                
+                if (!data.success) {
+                    throw new Error(data.error || 'Erreur de chargement des classes');
+                }
+                
+                classesList = data.classes;
+                
+                // Afficher les classes
+                displayClasses(classesList);
+                
+                // Masquer le loader
+                loader.style.display = 'none';
+                
+                console.log(`✅ ${data.classes.length} classes chargées pour ${schoolMatricule}`);
+                
+            } catch (error) {
+                console.error('❌ Erreur de chargement des classes:', error);
+                const classesContainer = document.getElementById('classesContainer');
+                classesContainer.innerHTML = `
+                    <div class="alert error">
+                        <p>Erreur de chargement des classes: ${error.message}</p>
+                        <p>Veuillez réessayer ou contacter l'administration de l'école.</p>
+                    </div>
+                `;
+                document.getElementById('loaderClasses').style.display = 'none';
+            }
+        }
+
+        // Fonction pour afficher les classes
+        function displayClasses(classes) {
+            const container = document.getElementById('classesContainer');
+            
+            if (!classes || classes.length === 0) {
+                container.innerHTML = `
+                    <div class="alert warning">
+                        <p>Aucune classe n'est disponible pour le moment.</p>
+                        <p>Veuillez contacter l'administration de l'école.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div class="classes-grid">';
+            
+            classes.forEach(classe => {
+                const isFull = !classe.available;
+                const isSelected = selectedClasse && selectedClasse.code === classe.code;
+                
+                html += `
+                    <div class="class-card ${isFull ? 'full' : ''} ${isSelected ? 'selected' : ''}" 
+                         data-class-id="${classe.id}" 
+                         data-class-code="${classe.code}"
+                         data-class-name="${classe.nom}"
+                         data-class-niveau="${classe.niveau}"
+                         onclick="${isFull ? '' : `selectClass('${classe.id}', '${classe.code}', '${classe.nom}', '${classe.niveau}')`}">
+                        
+                        <div class="class-checkmark">✓</div>
+                        <div class="class-code">${classe.code}</div>
+                        <div class="class-name">${classe.nom} - ${classe.niveau}</div>
+                        <div class="class-info">
+                            <div class="class-students">
+                                <span>👨‍🎓</span>
+                                <span>${classe.student_count || 0}/${classe.capacity || 40} élèves</span>
+                            </div>
+                            <div>
+                                ${isFull ? '<span style="color: var(--error-red);">Complet</span>' : 
+                                  classe.available ? '<span style="color: var(--success-green);">Disponible</span>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            
+            // Ajouter un message d'information
+            const availableClasses = classes.filter(c => c.available).length;
+            const totalClasses = classes.length;
+            
+            if (availableClasses > 0) {
+                html += `
+                    <div class="alert info" style="margin-top: 15px;">
+                        <p>${availableClasses} classe(s) disponible(s) sur ${totalClasses}.</p>
+                        <p>Cliquez sur une classe pour la sélectionner.</p>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="alert warning" style="margin-top: 15px;">
+                        <p>Toutes les classes sont complètes.</p>
+                        <p>Veuillez contacter l'administration de l'école pour plus d'informations.</p>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // Fonction pour sélectionner une classe
+        function selectClass(classId, classCode, className, classNiveau) {
+            selectedClassCode = classCode; // On stocke le code pour l'envoyer plus tard
+            // Désélectionner toutes les classes
+            document.querySelectorAll('.class-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Sélectionner la classe cliquée
+            const selectedCard = document.querySelector(`.class-card[data-class-id="${classId}"]`);
+            if (selectedCard) {
+                selectedCard.classList.add('selected');
+            }
+            
+            // Stocker la classe sélectionnée
+            selectedClasse = {
+                id: classId,
+                code: classCode,
+                nom: className,
+                niveau: classNiveau
+            };
+            
+            console.log('🏫 Classe sélectionnée:', selectedClasse);
+            
+            // Afficher un message de confirmation
+            const infoDiv = document.getElementById('infoEtape2');
+            infoDiv.innerHTML = `Classe sélectionnée: <strong>${classCode} - ${className}</strong>`;
+            infoDiv.style.display = 'block';
+            
+            document.querySelectorAll('.class-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        // Initialiser les formulaires
+        function initializeForms() {
+            const profilePicInput = document.getElementById('profilePicInput');
+            const profilePreview = document.getElementById('profilePreview');
+            
+            if (profilePicInput) {
+                profilePicInput.addEventListener('change', function() {
+                    const file = this.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            profilePreview.src = e.target.result;
+                            profilePreview.style.width = "100px";
+                            profilePreview.style.height = "100px";
+                            profilePreview.style.display = 'block';
+                        }
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            // Écouter le changement de sélection d'école
+            if (nomEcoleSelect) {
+                nomEcoleSelect.addEventListener('change', function() {
+                    const selectedOption = this.options[this.selectedIndex];
+                    if (selectedOption.value) {
+                        const schoolData = JSON.parse(selectedOption.dataset.schoolData || '{}');
+                        selectedSchool = schoolData;
+                        console.log('🏫 École sélectionnée:', schoolData);
+                        
+                        // Réinitialiser la classe sélectionnée
+                        selectedClasse = null;
+                        
+                        // Si on est à l'étape 2, charger les classes
+                        if (currentInscriptionStep === 2) {
+                            loadClassesForSchool(schoolData.matricule);
+                        }
+                    } else {
+                        selectedSchool = null;
+                        selectedClasse = null;
+                    }
+                });
+            }
+        }
+
+        // Remplir les listes déroulantes de date
+        function populateDateSelects() {
+            // Remplir les jours (1-31)
+            const jourSelect = document.getElementById('jourNaissance');
+            for (let i = 1; i <= 31; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                jourSelect.appendChild(option);
+            }
+            
+            // Remplir les années (de 1990 à aujourd'hui)
+            const anneeSelect = document.getElementById('anneeNaissance');
+            const currentYear = new Date().getFullYear();
+            for (let i = currentYear; i >= 1990; i--) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                anneeSelect.appendChild(option);
+            }
+        }
+
+        // Charger les statistiques réelles
+        async function loadRealStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.querySelectorAll('#homeStats .stat-value')[0].textContent = data.eleves || '0';
+                    document.querySelectorAll('#homeStats .stat-value')[1].textContent = data.enseignants || '0';
+                    document.querySelectorAll('#homeStats .stat-value')[2].textContent = data.ecoles || '0';
+                    document.querySelectorAll('#homeStats .stat-value')[3].textContent = data.resultats || '0';
+                }
+            } catch (error) {
+                console.error('Erreur de chargement des statistiques:', error);
+            }
+        }
+
+        // Configurer les écouteurs d'événements
+        function setupEventListeners() {
+            // Navigation principale
+            btnInscriptionEleve.addEventListener('click', () => {
+                showSection('inscriptionEleveForm');
+                document.getElementById('buttonContainer').style.display = 'none';
+                
+                // Recharger la liste des écoles à chaque fois
+                loadSchools();
+            });
+            
+            btnConnexion.addEventListener('click', () => {
+                showSection('connexionForm');
+                document.getElementById('buttonContainer').style.display = 'none';
+            });
+            
+            // Boutons de retour
+            document.getElementById('backToHomeFromInscription')?.addEventListener('click', () => showSection('accueil'));
+            document.getElementById('backToHomeFromConnexion')?.addEventListener('click', () => showSection('accueil'));
+            document.getElementById('backToEtape1')?.addEventListener('click', () => showInscriptionStep(1));
+            document.getElementById('backToEtape2')?.addEventListener('click', () => showInscriptionStep(2));
+            document.getElementById('backToEtape3')?.addEventListener('click', () => showInscriptionStep(3));
+            document.getElementById('backToEtape4')?.addEventListener('click', () => showInscriptionStep(4));
+            document.getElementById('backToDashboardFromPrivacy')?.addEventListener('click', () => {
+                showSection('accueil');
+            });
+            
+            // Nouveaux boutons de confirmation finale
+            document.getElementById('btnSeConnecter')?.addEventListener('click', connectAfterRegistration);
+            
+            document.getElementById('btnRetourAccueil')?.addEventListener('click', () => {
+                showSection('accueil');
+                resetInscriptionForm();
+            });
+            
+            // Formulaires d'inscription
+            document.getElementById('formEtape1')?.addEventListener('submit', handleEtape1Submit);
+            document.getElementById('formEtape2')?.addEventListener('submit', handleEtape2Submit);
+            document.getElementById('formEtape3')?.addEventListener('submit', handleEtape3Submit);
+            document.getElementById('formEtape4')?.addEventListener('submit', handleEtape4Submit);
+            
+            // Connexion et réinitialisation
+            document.getElementById('loginForm')?.addEventListener('submit', handleLogin);
+            document.getElementById('forgotPasswordLink')?.addEventListener('click', showResetPasswordForm);
+            document.getElementById('btnSendResetCode')?.addEventListener('click', sendResetCode);
+            document.getElementById('btnResetPassword')?.addEventListener('click', resetPassword);
+            
+            // Politique de confidentialité
+            document.getElementById('btnAccepterPolitique')?.addEventListener('click', acceptPrivacyPolicy);
+            document.getElementById('btnRefuserPolitique')?.addEventListener('click', refusePrivacyPolicy);
+        }
+
+        // Afficher une section spécifique
+        function showSection(sectionId) {
+            sections.forEach(section => {
+                section.classList.remove('active');
+                section.style.display = 'none';
+            });
+            
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.style.display = 'block';
+                setTimeout(() => {
+                    targetSection.classList.add('active');
+                }, 10);
+                
+                currentSection = sectionId;
+                
+                if (sectionId === 'accueil') {
+                    document.getElementById('buttonContainer').style.display = 'block';
+                } else {
+                    document.getElementById('buttonContainer').style.display = 'none';
+                }
+                
+                if (sectionId === 'accueil') {
+                    resetInscriptionForm();
+                }
+            }
+        }
+
+        // Afficher une étape spécifique de l'inscription
+        function showInscriptionStep(step) {
+            document.getElementById('formEtape1').style.display = 'none';
+            document.getElementById('formEtape2').style.display = 'none';
+            document.getElementById('formEtape3').style.display = 'none';
+            document.getElementById('formEtape4').style.display = 'none';
+            document.getElementById('confirmationFinale').style.display = 'none';
+            
+            // Masquer tous les messages d'erreur
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.display = 'none';
+            });
+            
+            // Masquer tous les loaders
+            document.querySelectorAll('.loader').forEach(loader => {
+                loader.style.display = 'none';
+            });
+            
+            if (step <= 4) {
+                const form = document.getElementById(`formEtape${step}`);
+                form.style.display = 'block';
+                
+                // Si c'est l'étape 2 et qu'une école est sélectionnée, charger les classes
+                if (step === 2 && selectedSchool && selectedSchool.matricule) {
+                    loadClassesForSchool(selectedSchool.matricule);
+                }
+            } else {
+                document.getElementById('confirmationFinale').style.display = 'block';
+            }
+            currentInscriptionStep = step;
+        }
+
+        // Réinitialiser le formulaire d'inscription
+        function resetInscriptionForm() {
+            currentInscriptionStep = 1;
+            currentUserId = null;
+            userMatricule = '';
+            selectedSchool = null;
+            selectedClasse = null;
+            classesList = [];
+            
+            // Réinitialiser les formulaires
+            document.getElementById('formEtape1').reset();
+            document.getElementById('formEtape2').reset();
+            document.getElementById('formEtape3').reset();
+            document.getElementById('formEtape4').reset();
+            
+            // Réinitialiser les champs spécifiques
+            document.getElementById('profilePreview').style.display = 'none';
+            document.getElementById('classesContainer').innerHTML = '';
+            
+            // Masquer les messages d'erreur
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.display = 'none';
+            });
+            
+            showInscriptionStep(1);
+        }
+
+        // Gestionnaires d'événements pour les formulaires d'inscription
+        async function handleEtape1Submit(e) {
+            e.preventDefault();
+            
+            // Récupération des champs
+            const nomInput = document.getElementById('nom');
+            const postnomInput = document.getElementById('postnom');
+            const prenomInput = document.getElementById('prenom');
+            const ecoleSelect = document.getElementById('nomEcole');
+
+            // Validation basique
+            if (!nomInput.value.trim() || !prenomInput.value.trim() || !ecoleSelect.value) {
+                showError('errorEtape1', "Veuillez remplir les champs obligatoires (Nom, Prénom, École).");
+                return;
+            }
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = '🔍 Vérification...';
+            submitBtn.disabled = true;
+            document.getElementById('loaderEtape1').style.display = 'block';
+            
+            try {
+                // NOTE: On utilise .trim() pour enlever les espaces avant/après
+                const formData = {
+                    nom: nomInput.value.trim(),
+                    postnom: postnomInput.value.trim(), 
+                    prenom: prenomInput.value.trim(),
+                    sexe: document.querySelector('input[name="sexe"]:checked').value,
+                    dateNaissance: {
+                        jour: document.getElementById('jourNaissance').value,
+                        mois: document.getElementById('moisNaissance').value,
+                        annee: document.getElementById('anneeNaissance').value
+                    },
+                    nomtuteur: document.getElementById('nomtuteur').value.trim(),
+                    adresse: document.getElementById('adresse').value.trim(),
+                    villeTerritoire: document.getElementById('villeTerritoire').value.trim(),
+                    provinceTerritoire: document.getElementById('provinceTerritoire').value.trim(),
+                    nomEcole: ecoleSelect.value, // C'est le nom de l'école (value)
+                    anneeScolaire: document.getElementById('anneeScolaire').value.trim()
+                };
+                
+                console.log("Envoi des données:", formData);
+
+                // Appel API
+                const response = await fetch('/api/inscription/etape1', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // L'élève a été trouvé !
+                    currentUserId = data.user_id;
+                    userMatricule = data.matricule;
+                    
+                    showInscriptionStep(2);
+                    
+                    const infoDiv = document.getElementById('infoEtape2');
+                    infoDiv.innerHTML = `<strong>Identité vérifiée !</strong> Bonjour ${formData.prenom}, le système vous a reconnu.`;
+                    infoDiv.style.display = 'block';
+                    infoDiv.className = 'alert success';
+                    
+                } else {
+                    showError('errorEtape1', `❌ ${data.message}`);
+                }
+            } catch (error) {
+                console.error(error);
+                showError('errorEtape1', "Erreur de connexion au serveur.");
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                document.getElementById('loaderEtape1').style.display = 'none';
+            }
+        }
+
+        async function handleEtape2Submit(e) {
+            e.preventDefault();
+            // ... (Code existant) ...
+
+            try {
+                const response = await fetch('/api/inscription/etape2', {
+                    // ... headers ...
+                    body: JSON.stringify({
+                        user_id: currentUserId,
+                        codeClasse: selectedClasse.code,
+                        // ... autres données
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showInscriptionStep(3);
+                } else {
+                    // Erreur spécifique : Classe incorrecte
+                    showError('errorEtape2', `⛔ ${data.message}`);
+                    
+                    // Désélectionner la classe visuellement pour forcer l'élève à rechoisir
+                    document.querySelectorAll('.class-card').forEach(card => card.classList.remove('selected'));
+                    selectedClasse = null;
+                }
+            } catch (error) {
+                // ...
+            }
+            // ...
+        }
+        async function submitStep2() {
+            // 1. Vérifier si une classe a été sélectionnée
+            if (!selectedClassCode) {
+                alert("⚠️ Veuillez sélectionner votre classe en cliquant dessus.");
+                return;
+            }
+
+            const errorDiv = document.getElementById('errorEtape2');
+            const loader = document.getElementById('loaderEtape2');
+            
+            try {
+                if(loader) loader.style.display = 'block';
+                if(errorDiv) errorDiv.style.display = 'none';
+
+                // 2. Envoyer la vérification au serveur
+                const response = await fetch('/api/inscription/etape2', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: currentUserId, // Récupéré de l'étape 1
+                        code_classe: selectedClassCode
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // 3. Si succès, on passe à l'étape 3
+                    currentInscriptionStep = 3;
+                    showInscriptionStep(3);
+                } else {
+                    // Afficher l'erreur du serveur (ex: mauvaise classe)
+                    if(errorDiv) {
+                        errorDiv.textContent = result.message;
+                        errorDiv.style.display = 'block';
+                    }
+                    alert(result.message);
+                }
+            } catch (error) {
+                console.error("Erreur étape 2:", error);
+                alert("❌ Erreur de connexion au serveur.");
+            } finally {
+                if(loader) loader.style.display = 'none';
+            }
+        }
+
+        async function handleEtape3Submit(e) {
+            e.preventDefault();
+            
+            if (!currentUserId) {
+                showError('errorEtape3', "Erreur: ID utilisateur manquant. Veuillez recommencer l'inscription.");
+                return;
+            }
+            
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                showError('errorEtape3', "Les mots de passe ne correspondent pas.");
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError('errorEtape3', "Le mot de passe doit contenir au moins 6 caractères.");
+                return;
+            }
+            
+            // Afficher un indicateur de chargement
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = '⏳ Enregistrement...';
+            submitBtn.disabled = true;
+            document.getElementById('loaderEtape3').style.display = 'block';
+            
+            // Gérer l'upload de la photo de profil si présente
+            const profilePicInput = document.getElementById('profilePicInput');
+            let profilePicData = null;
+            
+            if (profilePicInput.files[0]) {
+                try {
+                    const file = profilePicInput.files[0];
+                    const reader = new FileReader();
+                    
+                    profilePicData = await new Promise((resolve, reject) => {
+                        reader.onload = function(e) {
+                            resolve(e.target.result);
+                        };
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                } catch (error) {
+                    console.error('Erreur lors de la lecture de la photo:', error);
+                }
+            }
+            
+            // Enregistrer le mot de passe en base
+            try {
+                const response = await fetch('/api/inscription/etape3', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: currentUserId,
+                        password: password,
+                        confirmPassword: confirmPassword,
+                        profile_pic: profilePicData
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showInscriptionStep(4);
+                } else {
+                    showError('errorEtape3', data.message || "Erreur lors de l'enregistrement du mot de passe.");
+                }
+            } catch (error) {
+                console.error('❌ Erreur:', error);
+                showError('errorEtape3', "Erreur de connexion au serveur.");
+            } finally {
+                // Restaurer le bouton
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                document.getElementById('loaderEtape3').style.display = 'none';
+            }
+        }
+
+        // Fonction handleEtape4Submit 
+        async function handleEtape4Submit(e) {
+            e.preventDefault();
+            
+            if (!currentUserId) {
+                showError('errorEtape4', "Erreur: ID utilisateur manquant. Veuillez recommencer l'inscription.");
+                return;
+            }
+            
+            const contactInfo = document.getElementById('contactInfo').value;
+            
+            if (!contactInfo) {
+                showError('errorEtape4', "Veuillez fournir une adresse e-mail ou un numéro de téléphone.");
+                return;
+            }
+            
+            // Afficher un indicateur de chargement
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = '⏳ Finalisation...';
+            submitBtn.disabled = true;
+            document.getElementById('loaderEtape4').style.display = 'block';
+            
+            try {
+                console.log("📞 Étape 4: Enregistrement du contact");
+                
+                const response = await fetch('/api/inscription/etape4', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: currentUserId,
+                        contactInfo: contactInfo
+                    })
+                });
+                
+                const data = await response.json();
+                console.log("📥 Réponse étape 4:", data);
+                
+                if (data.success) {
+                    // Mettre à jour le matricule
+                    userMatricule = data.matricule || userMatricule;
+                    
+                    // Afficher la confirmation finale avec toutes les informations
+                    document.getElementById('formEtape4').style.display = 'none';
+                    document.getElementById('confirmationFinale').style.display = 'block';
+                    
+                    // Remplir les détails de confirmation
+                    document.getElementById('prenomConfirmation').textContent = document.getElementById('prenom').value;
+                    document.getElementById('nomCompletConfirmation').textContent = 
+                        `${document.getElementById('prenom').value} ${document.getElementById('nom').value} ${document.getElementById('postnom').value}`;
+                    document.getElementById('matriculeConfirmation').textContent = userMatricule;
+                    document.getElementById('classeConfirmation').textContent = selectedClasse ? `${selectedClasse.code} - ${selectedClasse.nom}` : 'Non spécifiée';
+                    document.getElementById('ecoleConfirmation').textContent = selectedSchool ? selectedSchool.nom : 'Non spécifiée';
+                    document.getElementById('anneeScolaireConfirmation').textContent = document.getElementById('anneeScolaire').value;
+                    document.getElementById('typeEcoleConfirmation').textContent = 
+                        document.querySelector('input[name="typeEcole"]:checked')?.value === 'conventionne' ? 'Conventionné' : 'Non conventionné';
+                    
+                    currentInscriptionStep = 5;
+                    
+                    console.log("✅ Inscription finalisée, matricule:", userMatricule);
+                    
+                    // Stocker les informations pour la politique de confidentialité
+                    sessionStorage.setItem('pendingUserType', 'student');
+                    sessionStorage.setItem('pendingMatricule', userMatricule);
+                    sessionStorage.setItem('userToken', data.token || '');
+                    
+                } else {
+                    console.error("❌ Erreur:", data.message);
+                    showError('errorEtape4', data.message || "Erreur lors de l'enregistrement du contact.");
+                }
+            } catch (error) {
+                console.error("❌ Erreur de connexion:", error);
+                showError('errorEtape4', "Erreur de connexion au serveur.");
+            } finally {
+                // Restaurer le bouton
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                document.getElementById('loaderEtape4').style.display = 'none';
+            }
+        }
+
+        // Fonction pour afficher les erreurs
+        function showError(elementId, message) {
+            const errorDiv = document.getElementById(elementId);
+            if (errorDiv) {
+                errorDiv.innerHTML = message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // Fonction pour se connecter après l'inscription
+        function connectAfterRegistration() {
+            console.log("🔐 Connexion après inscription");
+            
+            // Récupérer les informations
+            const matricule = userMatricule || sessionStorage.getItem('pendingMatricule');
+            const token = sessionStorage.getItem('userToken');
+            
+            if (!matricule) {
+                console.error("❌ Matricule manquant");
+                alert("Erreur: Matricule manquant. Veuillez vous connecter manuellement.");
+                showSection('connexionForm');
+                return;
+            }
+            
+            // Stocker les informations de base
+            localStorage.setItem('token', token || '');
+            localStorage.setItem('userType', 'student');
+            localStorage.setItem('userMatricule', matricule);
+            localStorage.setItem('isLoggedIn', 'true');
+            
+            // Afficher la politique de confidentialité
+            sessionStorage.setItem('pendingUserType', 'student');
+            sessionStorage.setItem('pendingMatricule', matricule);
+            sessionStorage.setItem('userToken', token || '');
+            
+            showSection('politiqueConfidentialiteSection');
+        }
+
+        // Fonction handleLogin
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const identifiant = document.getElementById('identifiantLogin').value;
+            const password = document.getElementById('passwordLogin').value;
+            
+            if (!identifiant || !password) {
+                alert("Veuillez remplir tous les champs.");
+                return;
+            }
+            
+            try {
+                console.log("🔐 Tentative de connexion pour:", identifiant);
+                
+                const response = await fetch('/api/connexion', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        identifiant: identifiant,
+                        password: password
+                    })
+                });
+                
+                const data = await response.json();
+                console.log("📥 Réponse connexion:", data);
+                
+                if (data.success) {
+                    // Stocker les informations de base
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('userType', data.userType || data.user?.role || 'student');
+                    localStorage.setItem('userMatricule', identifiant);
+                    localStorage.setItem('isLoggedIn', 'true');
+                    
+                    // Vérifier si la politique a été acceptée
+                    if (data.policy_accepted) {
+                        // Politique déjà acceptée, rediriger directement
+                        console.log("✅ Politique déjà acceptée, redirection directe");
+                        
+                        const dashboardUrls = {
+                            'student': '/Eleves.html',
+                            'teacher': '/Enseignant.html',
+                            'school_admin': '/Ecole.html',
+                            'super_admin': '/super%20admn.html'
+                        };
+                        
+                        const userType = data.userType || data.user?.role || 'student';
+                        const dashboardUrl = dashboardUrls[userType] || '/acceuil%20educongo.html';
+                        
+                        // Ajouter le token dans l'URL pour la redirection
+                        const redirectUrl = dashboardUrl + '?token=' + encodeURIComponent(data.token);
+                        console.log("🔗 URL de redirection:", redirectUrl);
+                        
+                        window.location.href = redirectUrl;
+                    } else {
+                        // Afficher la politique de confidentialité AVANT la redirection
+                        console.log("⚠️ Politique non acceptée, affichage de la page politique");
+                        
+                        // Stocker temporairement les informations pour la redirection
+                        sessionStorage.setItem('pendingUserType', data.userType || data.user?.role || 'student');
+                        sessionStorage.setItem('pendingMatricule', identifiant);
+                        sessionStorage.setItem('userToken', data.token);
+                        sessionStorage.setItem('userId', data.user?.id || '');
+                        
+                        // Afficher la section politique
+                        showSection('politiqueConfidentialiteSection');
+                    }
+                } else {
+                    console.error("❌ Erreur de connexion:", data.message);
+                    alert(data.message || "Identifiant ou mot de passe incorrect.");
+                }
+            } catch (error) {
+                console.error("❌ Erreur de connexion au serveur:", error);
+                alert("Erreur de connexion au serveur.");
+            }
+        }
+
+        // Afficher le formulaire de réinitialisation de mot de passe
+        function showResetPasswordForm(e) {
+            e.preventDefault();
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('resetPasswordForm').style.display = 'block';
+        }
+
+        // Envoyer le code de réinitialisation
+        async function sendResetCode() {
+            const identifiant = document.getElementById('resetIdentifiant').value;
+            
+            if (!identifiant) {
+                alert("Veuillez saisir votre identifiant.");
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/mot-de-passe/reset-code', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        identifiant: identifiant
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert("Un code de réinitialisation a été envoyé à votre contact enregistré.");
+                    document.getElementById('enterResetCodeDiv').style.display = 'block';
+                } else {
+                    alert(data.message || "Erreur lors de l'envoi du code.");
+                }
+            } catch (error) {
+                alert("Erreur de connexion au serveur.");
+                console.error(error);
+            }
+        }
+
+        // Réinitialiser le mot de passe
+        async function resetPassword() {
+            const resetCode = document.getElementById('resetCode').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+            
+            if (newPassword !== confirmNewPassword) {
+                alert("Les mots de passe ne correspondent pas.");
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                alert("Le mot de passe doit contenir au moins 6 caractères.");
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/mot-de-passe/reset', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        code: resetCode,
+                        newPassword: newPassword,
+                        identifiant: document.getElementById('resetIdentifiant').value
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert("Votre mot de passe a été réinitialisé avec succès.");
+                    document.getElementById('resetPasswordForm').style.display = 'none';
+                    document.getElementById('loginForm').style.display = 'block';
+                    document.getElementById('enterResetCodeDiv').style.display = 'none';
+                } else {
+                    alert(data.message || "Erreur lors de la réinitialisation du mot de passe.");
+                }
+            } catch (error) {
+                alert("Erreur de connexion au serveur.");
+                console.error(error);
+            }
+        }
+
+        // Fonction acceptPrivacyPolicy
+        async function acceptPrivacyPolicy() {
+            try {
+                console.log("🔄 Début acceptation politique de confidentialité");
+                
+                // Récupérer toutes les informations de session
+                const userType = sessionStorage.getItem('pendingUserType') || localStorage.getItem('userType') || 'student';
+                const matricule = sessionStorage.getItem('pendingMatricule') || localStorage.getItem('userMatricule') || userMatricule;
+                const token = sessionStorage.getItem('userToken') || localStorage.getItem('token') || '';
+                const userId = sessionStorage.getItem('userId') || currentUserId;
+                
+                console.log("📝 Informations pour acceptation:", { 
+                    userType, 
+                    matricule, 
+                    userId,
+                    token: token ? 'Présent' : 'Absent' 
+                });
+                
+                // Envoyer l'acceptation au serveur
+                const response = await fetch('/api/privacy-policy/accept', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': token ? `Bearer ${token}` : ''
+                    },
+                    body: JSON.stringify({
+                        matricule: matricule,
+                        user_id: userId,
+                        userType: userType
+                    })
+                });
+                
+                const data = await response.json();
+                console.log("📥 Réponse du serveur:", data);
+                
+                if (data.success) {
+                    // Stocker les informations de connexion
+                    localStorage.setItem('userType', data.user_type || userType);
+                    localStorage.setItem('userMatricule', matricule);
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('token', data.token || token);
+                    
+                    // Nettoyer le sessionStorage
+                    sessionStorage.removeItem('pendingUserType');
+                    sessionStorage.removeItem('pendingMatricule');
+                    sessionStorage.removeItem('userToken');
+                    sessionStorage.removeItem('userId');
+                    
+                    console.log("✅ Politique acceptée, redirection vers:", data.dashboard_url);
+                    
+                    // Ajouter le token à l'URL de redirection
+                    const finalToken = data.token || token;
+                    const redirectUrl = data.dashboard_url + '?token=' + encodeURIComponent(finalToken);
+                    
+                    // Rediriger immédiatement
+                    window.location.href = redirectUrl;
+                } else {
+                    console.error("❌ Erreur dans la réponse:", data.error);
+                    alert('Erreur lors de l\'acceptation de la politique de confidentialité: ' + (data.error || 'Erreur inconnue'));
+                }
+                
+            } catch (error) {
+                console.error('❌ Erreur lors de l\'acceptation de la politique:', error);
+                alert('Erreur lors de l\'acceptation de la politique de confidentialité.');
+            }
+        }
+
+        // Fonction refusePrivacyPolicy
+        function refusePrivacyPolicy() {
+            alert("Vous devez accepter la politique de confidentialité pour accéder à la plateforme.");
+            
+            // Nettoyer toutes les données de session
+            sessionStorage.removeItem('pendingUserType');
+            sessionStorage.removeItem('pendingMatricule');
+            sessionStorage.removeItem('userToken');
+            localStorage.removeItem('token');
+            localStorage.removeItem('userType');
+            localStorage.removeItem('userMatricule');
+            localStorage.removeItem('isLoggedIn');
+            
+            // Retourner à l'accueil
+            showSection('accueil');
+        }
+        
+        // Menu Hamburger fonctionnel
+        const hamburgerBtn = document.querySelector('.hamburger-btn');
+        const dropdownMenu = document.querySelector('.dropdown-menu');
+
+        if (hamburgerBtn) {
+            hamburgerBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdownMenu.classList.toggle('active');
+            });
+            
+            // Fermer le menu en cliquant ailleurs
+            document.addEventListener('click', function(e) {
+                if (!hamburgerBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                    dropdownMenu.classList.remove('active');
+                }
+            });
+            
+            // Gestion du thème
+            const themeToggle = document.getElementById('theme-toggle');
+            if (themeToggle) {
+                // Charger le thème sauvegardé
+                const savedTheme = localStorage.getItem('theme') || 'light';
+                themeToggle.checked = savedTheme === 'dark';
+                if (savedTheme === 'dark') {
+                    document.body.classList.add('dark-mode');
+                }
+                
+                themeToggle.addEventListener('change', function(e) {
+                    if (e.target.checked) {
+                        document.body.classList.add('dark-mode');
+                        localStorage.setItem('theme', 'dark');
+                    } else {
+                        document.body.classList.remove('dark-mode');
+                        localStorage.setItem('theme', 'light');
+                    }
+                });
+            }
+            
+            // Gestion des notifications
+            document.getElementById('notifications-toggle')?.addEventListener('change', function(e) {
+                if (e.target.checked) {
+                    localStorage.setItem('notifications', 'enabled');
+                    alert('Notifications activées');
+                } else {
+                    localStorage.setItem('notifications', 'disabled');
+                    alert('Notifications désactivées');
+                }
+            });
+            
+            // Déconnexion
+            document.getElementById('menuDeconnexion')?.addEventListener('click', function() {
+                if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    window.location.href = 'acceuil educongo.html';
+                }
+            });
+        }
+    </script>
+
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'fr',
+                // On inclut les langues les plus courantes pour accélérer le chargement
+                includedLanguages: 'fr,en,sw,ln,kg,lua,zh-CN,ru,es,ar,de,pt,it',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <style>
+        /* Force le menu Google à être visible et propre */
+        .goog-te-gadget-simple {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid #444 !important;
+            padding: 6px !important;
+            border-radius: 4px !important;
+            cursor: pointer !important;
+            display: block !important;
+            width: 100% !important;
+        }
+        .goog-te-gadget-icon { display: none !important; } /* Cache le logo Google */
+        .goog-te-menu-value span { color: white !important; font-size: 13px !important; }
+        
+        /* Cache la barre de suggestion Google en haut */
+        .goog-te-banner-frame.skiptranslate { display: none !important; }
+        body { top: 0px !important; }
+        /* Conteneur de la section langue dans le menu */
+        .menu-section#language-section {
+            max-height: 200px; /* Hauteur maximale avant l'apparition du scroll */
+            overflow-y: auto;  /* Active la barre de défilement verticale */
+            padding-right: 5px; /* Espace pour la barre de défilement */
+        }
+    </style>
+</body>
+</html>

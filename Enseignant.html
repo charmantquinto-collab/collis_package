@@ -1,0 +1,2993 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Enseignant - EduCongo</title>
+    <style>
+        :root {
+            --bleu-fonce: #1a365d;
+            --bleu-moyen: #2d3748;
+            --bleu-clair: #4299e1;
+            --jaune: #ecc94b;
+            --jaune-clair: #fefcbf;
+            --blanc: #ffffff;
+            --gris-clair: #f7fafc;
+            --gris: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--gris-clair);
+            color: var(--bleu-fonce);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        body.dark-mode {
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+
+        #teacherDashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+         .dashboard-header {
+            background-color: var(--bleu-fonce);
+            color: var(--blanc);
+            padding: 1rem 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        #teacherProfilePic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--jaune);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .dashboard-item {
+            background: var(--blanc);
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 2px solid transparent;
+        }
+
+        .dashboard-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--bleu-clair);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .dashboard-item h3 {
+            color: var(--bleu-fonce);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .dashboard-item p {
+            color: var(--bleu-moyen);
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .feature-detail {
+            display: none;
+            background: var(--blanc);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--gris);
+        }
+
+        .feature-header h2 {
+            color: var(--bleu-fonce);
+        }
+
+        
+        .hamburger-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .hamburger-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .hamburger-btn span {
+            display: block;
+            width: 25px;
+            height: 3px;
+            background-color: white;
+            border-radius: 3px;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: var(--blanc);
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            min-width: 250px;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+        }
+
+        .menu-section {
+            padding: 15px;
+            border-bottom: 1px solid var(--gris);
+        }
+
+        .menu-section h4 {
+            color: var(--bleu-fonce);
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            cursor: pointer;
+        }
+
+        .menu-option:hover {
+            background-color: var(--gris-clair);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--bleu-clair);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--bleu-clair);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--bleu-fonce);
+        }
+
+        .btn-secondary {
+            background-color: var(--gris);
+            color: var(--bleu-fonce);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bleu-moyen);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #e53e3e;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c53030;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--blanc);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--bleu-moyen);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--gris);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--bleu-clair);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--bleu-moyen);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--gris);
+        }
+
+        th {
+            background-color: var(--gris-clair);
+            font-weight: 600;
+            color: var(--bleu-fonce);
+        }
+
+        .class-item, .exercise-container, .file-item, .message-item, .announcement-item, .faq-item {
+            background: var(--blanc);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--bleu-clair);
+            transition: all 0.3s ease;
+        }
+
+        .class-item:hover, .exercise-container:hover, .file-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--bleu-moyen);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--bleu-moyen);
+        }
+
+        .filter-bar {
+            margin-bottom: 20px;
+        }
+
+        .filter-input {
+            max-width: 300px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            background: var(--gris);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--bleu-moyen);
+        }
+
+        .tab-button.active {
+            background: var(--bleu-clair);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stat-card {
+            background: var(--blanc);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--gris);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--bleu-clair);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--bleu-moyen);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .setting-group {
+            background: var(--blanc);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--gris);
+        }
+
+        .setting-title {
+            color: var(--bleu-fonce);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--gris);
+        }
+
+        .note-status {
+            font-size: 12px;
+            margin-left: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .note-saved {
+            background-color: #c6f6d5;
+            color: #22543d;
+        }
+
+        .note-unsaved {
+            background-color: #fed7d7;
+            color: #742a2a;
+        }
+
+        .note-error {
+            background-color: #feebc8;
+            color: #744210;
+        }
+
+        .calendar-container {
+            background: var(--blanc);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .calendar-event {
+            background: var(--gris-clair);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--bleu-clair);
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-success {
+            background-color: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .alert-error {
+            background-color: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .feature-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+
+        body.dark-mode .dashboard-item,
+        body.dark-mode .feature-detail,
+        body.dark-mode .setting-group,
+        body.dark-mode .class-item,
+        body.dark-mode .exercise-container,
+        body.dark-mode .file-item,
+        body.dark-mode .stat-card,
+        body.dark-mode .calendar-container,
+        body.dark-mode .modal-content {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            border-color: #4a5568;
+        }
+
+        body.dark-mode .dropdown-menu {
+            background-color: #2d3748;
+            border-color: #4a5568;
+        }
+
+        body.dark-mode .form-control {
+            background-color: #4a5568;
+            border-color: #718096;
+            color: #e2e8f0;
+        }
+
+        body.dark-mode th {
+            background-color: #4a5568;
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .dashboard-item h3,
+        body.dark-mode .feature-header h2,
+        body.dark-mode .setting-title {
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .btn-secondary {
+            background-color: #4a5568;
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <section id="teacherDashboard">
+        <div class="dashboard-header">
+            <div class="header-left">
+                <img id="teacherProfilePic" src="/images/default-profile.png" alt="Photo de profil" onerror="this.src='/images/default-profile.png'">
+                <div>
+                    <h2>Tableau de Bord Enseignant</h2>
+                    <span id="teacherUserName" class="user-welcome">Chargement...</span>
+                </div>
+            </div>
+            
+            <div class="hamburger-menu">
+                <button class="hamburger-btn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <div class="dropdown-menu">
+                    <div class="menu-section">
+                        <h4>Langue</h4>
+                        <li class="translation-container" style="list-style: none; padding: 15px;">
+                            <div id="google_translate_element"></div>
+                        </li>                      
+                    </div>
+                    
+                    <div class="menu-section">
+                        <h4>Notifications</h4>
+                        <div class="menu-option">
+                            <span>Activer/Désactiver</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="notifications-toggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-section">
+                        <h4>Thème</h4>
+                        <div class="menu-option">
+                            <span>Mode clair/Sombre</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="theme-toggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-section">
+                        <h4>Actions</h4>
+                        <div class="menu-option" id="menuDeconnexion">
+                            <i class="fas fa-sign-out-alt" style="margin-right: 8px;"></i>
+                            <span>Déconnexion</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="teacherFeatureDetail" class="feature-detail"></div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-item" data-feature="monProfilEnseignant">
+                <h3>👤 Mon Profil</h3>
+                <p>Informations personnelles et professionnelles</p>
+            </div>
+            <div class="dashboard-item" data-feature="gestionClasses">
+                <h3>🏫 Mes Classes</h3>
+                <p>Gérer les classes et élèves assignés</p>
+            </div>
+            <div class="dashboard-item" data-feature="calendrier">
+                <h3>📅 Mon Calendrier</h3>
+                <p>Voir le calendrier publié par l'administrateur</p>
+            </div>
+            <div class="dashboard-item" data-feature="exercices">
+                <h3>📝 Exercices et Devoirs</h3>
+                <p>Créer et noter des exercices</p>
+            </div>
+            <div class="dashboard-item" data-feature="supportAide">
+                <h3>🛠️ Support / Aide</h3>
+                <p>Contacter EduCongo, poser une question</p>    
+            </div>
+            <div class="dashboard-item" data-feature="communication">
+                <h3>💬 Communication</h3>
+                <p>Messagerie et annonces</p>
+            </div>
+            <div class="dashboard-item" data-feature="statistiques">
+                <h3>📊 Statistiques</h3>
+                <p>Analyses des résultats des élèves</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal pour nouveau message -->
+    <div id="newMessageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✏️ Nouveau Message</h3>
+                <button class="modal-close" onclick="closeModal('newMessageModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Type de destinataire</label>
+                <select class="form-control" id="messageRecipientType" onchange="loadRecipients()">
+                    <option value="">Sélectionner un type</option>
+                    <option value="classe">Classe entière</option>
+                    <option value="eleve">Élève spécifique</option>
+                    <option value="admin">Administrateur</option>
+                </select>
+            </div>
+            <div class="form-group" id="recipientSelectContainer" style="display: none;">
+                <label id="recipientLabel"></label>
+                <select class="form-control" id="messageRecipient">
+                    <option value="">Chargement...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Sujet</label>
+                <input type="text" class="form-control" id="messageSubject" placeholder="Sujet du message">
+            </div>
+            <div class="form-group">
+                <label>Message</label>
+                <textarea class="form-control" id="messageContent" rows="6" placeholder="Votre message..."></textarea>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="sendMessage()">📤 Envoyer</button>
+                <button class="btn btn-secondary" onclick="closeModal('newMessageModal')">Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour nouvel exercice -->
+    <div id="newExerciseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📝 Nouvel Exercice</h3>
+                <button class="modal-close" onclick="closeModal('newExerciseModal')">&times;</button>
+            </div>
+            <form id="exerciseForm" onsubmit="event.preventDefault(); createExercise();">
+                <div class="form-group">
+                    <label>Titre *</label>
+                    <input type="text" class="form-control" id="exerciseTitle" placeholder="Titre de l'exercice" required>
+                </div>
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea class="form-control" id="exerciseDescription" rows="4" placeholder="Description de l'exercice..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Classe *</label>
+                    <select class="form-control" id="exerciseClass" required>
+                        <option value="">Sélectionner une classe</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Points</label>
+                    <input type="number" class="form-control" id="exercisePoints" value="10" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Date limite</label>
+                    <input type="date" class="form-control" id="exerciseDeadline">
+                </div>
+                <div class="form-group">
+                    <label>Fichier (optionnel)</label>
+                    <input type="file" class="form-control" id="exerciseFile" accept=".pdf,.doc,.docx">
+                    <small>Formats acceptés: PDF, DOC, DOCX (max 10MB)</small>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" id="exerciseSubmitBtn">Créer l'exercice</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('newExerciseModal')">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal pour noter une soumission -->
+    <div id="gradeSubmissionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📝 Noter la soumission</h3>
+                <button class="modal-close" onclick="closeModal('gradeSubmissionModal')">&times;</button>
+            </div>
+            <div id="gradeSubmissionContent">
+                <!-- Contenu dynamique -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour nouvelle ressource -->
+    <div id="newResourceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📚 Nouvelle Ressource</h3>
+                <button class="modal-close" onclick="closeModal('newResourceModal')">&times;</button>
+            </div>
+            <form id="resourceForm" onsubmit="event.preventDefault(); createResource();">
+                <div class="form-group">
+                    <label>Titre *</label>
+                    <input type="text" class="form-control" id="resourceTitle" placeholder="Titre de la ressource" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea class="form-control" id="resourceDescription" rows="3" placeholder="Description de la ressource..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Classe (optionnel)</label>
+                    <select class="form-control" id="resourceClass">
+                        <option value="">Toutes les classes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fichier *</label>
+                    <input type="file" class="form-control" id="resourceFile" accept=".pdf,.doc,.docx,.txt,.ppt,.pptx" required>
+                    <small>Formats acceptés: PDF, DOC, DOCX, TXT, PPT, PPTX (max 10MB)</small>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" id="resourceSubmitBtn">Publier la ressource</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('newResourceModal')">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal pour support -->
+    <div id="supportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🛠️ Contacter le support</h3>
+                <button class="modal-close" onclick="closeModal('supportModal')">&times;</button>
+            </div>
+            <form id="supportForm" onsubmit="event.preventDefault(); submitSupportTicket();">
+                <div class="form-group">
+                    <label>Sujet *</label>
+                    <input type="text" class="form-control" id="supportSubject" placeholder="Sujet de votre demande" required>
+                </div>
+                <div class="form-group">
+                    <label>Message *</label>
+                    <textarea class="form-control" id="supportMessage" rows="6" placeholder="Décrivez votre problème ou question..." required></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('supportModal')">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+
+        // ==============================================
+        // VARIABLES GLOBALES ET CONTRÔLES
+        // ==============================================
+        let currentTranslations = {};
+        let currentLanguage = 'fr';
+        let teacherData = {};
+        let teacherClasses = [];
+        let teacherStudents = [];
+        let teacherResources = [];
+        let teacherExercises = [];
+        let schoolCalendar = [];
+        let announcements = [];
+        let messages = [];
+        let notifications = [];
+        let supportTickets = [];
+        let exerciseSubmissions = [];
+        let faqList = [];
+        
+        let isInitialized = false;
+        let isLoading = false;
+        let eventListenersSetup = false;
+
+        // Variables d'état de l'application
+        let appState = {
+            language: localStorage.getItem('language') || 'fr',
+            darkMode: localStorage.getItem('theme') === 'dark',
+            notificationsEnabled: localStorage.getItem('notifications') !== 'false'
+        };
+        // ==============================================
+        // FONCTIONS D'INITIALISATION
+        // ==============================================
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log("📱 Page chargée - Initialisation en cours...");
+            
+            // Vérifier l'authentification
+            const isAuthenticated = await checkAuthentication();
+            if (!isAuthenticated) {
+                return;
+            }
+            
+            if (isInitialized) {
+                console.log("⚠️ Déjà initialisé, arrêt.");
+                return;
+            }
+            
+            isInitialized = true;
+            console.log("✅ Initialisation commencée");
+            
+            // Initialiser le dashboard
+            await initializeTeacherDashboard();
+            
+            console.log("✅ Initialisation terminée");
+        });
+
+        async function checkAuthentication() {
+            try {
+                const token = localStorage.getItem('token');
+                const userType = localStorage.getItem('userType');
+                const isLoggedIn = localStorage.getItem('isLoggedIn');
+                
+                if (!token || !isLoggedIn || isLoggedIn !== 'true') {
+                    alert('Vous devez être connecté pour accéder à cette page.');
+                    localStorage.clear();
+                    window.location.href = '/acceuil%20educongo.html';
+                    return false;
+                }
+
+                const rolesAutorises = ['teacher', 'school_admin', 'super_admin'];
+                if (!rolesAutorises.includes(userType)) {
+                    console.log("❌ Type utilisateur incorrect:", userType);
+                    redirectToDashboard(userType);
+                    return false;
+                }
+                
+                console.log("✅ Authentification locale valide");
+                return true;
+                
+            } catch (error) {
+                console.error("⚠️ Erreur lors de la vérification:", error);
+                localStorage.clear();
+                window.location.href = '/acceuil%20educongo.html';
+                return false;
+            }
+        }
+
+        function redirectToDashboard(userType) {
+            const dashboardUrls = {
+                'student': '/Eleves.html',
+                'teacher': '/Enseignant.html',
+                'school_admin': '/Ecole.html',
+                'super_admin': '/super%20admn.html'
+            };
+           
+            const url = dashboardUrls[userType];
+            if (url && url !== window.location.pathname) {
+                window.location.href = url;
+            } else if (!url) {
+                localStorage.clear();
+                window.location.href = '/acceuil%20educongo.html';
+            }
+        }
+
+        async function initializeTeacherDashboard() {
+            if (isLoading) return;
+            
+            isLoading = true;
+            console.log("🚀 Initialisation du dashboard...");
+            
+            try {
+                // Charger le profil enseignant
+                await loadTeacherProfile();
+                
+                // Configurer les écouteurs d'événements des cartes
+                document.querySelectorAll('.dashboard-item').forEach(item => {
+                    item.removeEventListener('click', handleDashboardClick); // Nettoyer d'abord
+                    item.addEventListener('click', function() {
+                        const feature = this.getAttribute('data-feature');
+                        console.log("📋 Sélection de fonctionnalité:", feature);
+                        showFeature(feature);
+                    });
+                });
+                
+                // Initialiser le menu hamburger
+                initializeHamburgerMenu();
+                
+                // Appliquer le thème
+                applyTheme();
+                
+                console.log("✅ Dashboard initialisé avec succès");
+                
+            } catch (error) {
+                console.error("❌ Erreur lors de l'initialisation:", error);
+                showError("Erreur d'initialisation: " + error.message);
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        function handleDashboardClick() {
+            const feature = this.getAttribute('data-feature');
+            console.log("📋 Sélection de fonctionnalité:", feature);
+            showFeature(feature);
+        }
+
+        // Initialiser le menu hamburger
+        function initializeHamburgerMenu() {
+            const hamburgerBtn = document.querySelector('.hamburger-btn');
+            const dropdownMenu = document.querySelector('.dropdown-menu');
+
+            hamburgerBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdownMenu.classList.toggle('active');
+            });
+            
+            document.addEventListener('click', function(e) {
+                if (!hamburgerBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                    dropdownMenu.classList.remove('active');
+                }
+            });
+            
+            // Gestion du thème
+            document.getElementById('theme-toggle').addEventListener('change', function(e) {
+                appState.darkMode = e.target.checked;
+                localStorage.setItem('theme', appState.darkMode ? 'dark' : 'light');
+                applyTheme();
+            });
+            
+            // Gestion des notifications
+            document.getElementById('notifications-toggle').addEventListener('change', function(e) {
+                updateNotificationSettings(e.target.checked);
+            });
+            
+            // Déconnexion
+            document.getElementById('menuDeconnexion').addEventListener('click', function() {
+                if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                    logout();
+                }
+            });
+        }
+
+        function updateNotificationSettings(enabled) {
+            appState.notificationsEnabled = enabled;
+            localStorage.setItem('notifications', enabled);
+            showSuccess(`Notifications ${enabled ? 'activées' : 'désactivées'}`);
+        }
+
+        function logout() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                localStorage.clear();
+                window.location.href = '/acceuil%20educongo.html';
+            }
+        }
+
+        // ==============================================
+        // CONFIGURATION DES ÉVÉNEMENTS
+        // ==============================================
+
+        function setupEventListeners() {
+            console.log("🔗 Configuration des écouteurs d'événements...");
+            
+            // Écouteurs pour les éléments du tableau de bord
+            document.querySelectorAll('.dashboard-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const feature = this.getAttribute('data-feature');
+                    console.log("📋 Sélection de fonctionnalité:", feature);
+                    showFeature(feature);
+                });
+            });
+            
+            console.log("✅ Écouteurs d'événements configurés");
+        }
+
+        // Appliquer le thème
+        function applyTheme() {
+            const themeToggle = document.getElementById('theme-toggle');
+            if (appState.darkMode) {
+                document.body.classList.add('dark-mode');
+                themeToggle.checked = true;
+            } else {
+                document.body.classList.remove('dark-mode');
+                themeToggle.checked = false;
+            }
+        }
+
+        // Mettre à jour les textes statiques
+        function updateStaticTexts(translations) {
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[key]) {
+                    element.textContent = translations[key];
+                }
+            });
+        }
+
+        // ==============================================
+        // FONCTIONS DU DASHBOARD
+        // ==============================================
+
+        async function showFeature(feature) {
+            console.log("🔄 Affichage de la fonctionnalité:", feature);
+            
+            const dashboard = document.getElementById('teacherDashboard');
+            const featureDetail = document.getElementById('teacherFeatureDetail');
+            const dashboardGrid = dashboard.querySelector('.dashboard-grid');
+            
+            if (!dashboardGrid || !featureDetail) return;
+            
+            // Masquer la grille et afficher le détail
+            dashboardGrid.style.display = 'none';
+            featureDetail.style.display = 'block';
+            
+            let content = '';
+            
+            // Générer le contenu selon la fonctionnalité
+            switch(feature) {
+                case 'monProfilEnseignant':
+                    content = await generateProfileContent();
+                    break;
+                case 'gestionClasses':
+                    content = await generateClassesContent();
+                    break;
+                case 'calendrier':
+                    content = await generateCalendarContent();
+                    break;
+                case 'exercices':
+                    content = await generateExercisesContent();
+                    break;
+                case 'supportAide':
+                    content = await generateSupportContent();
+                    break;
+                case 'communication':
+                    content = await generateCommunicationContent();
+                    break;
+                case 'statistiques':
+                    content = await generateStatisticsContent();
+                    break;
+            }
+            
+            featureDetail.innerHTML = content;
+            
+            // Charger les données après l'affichage
+            setTimeout(async () => {
+                try {
+                    switch(feature) {
+                        case 'monProfilEnseignant':
+                            await loadTeacherProfile();
+                            break;
+                        case 'gestionClasses':
+                            await loadTeacherClasses();
+                            break;
+                        case 'calendrier':
+                            await loadSchoolCalendar();
+                            break;
+                        case 'exercices':
+                            await loadTeacherExercises();
+                            break;
+                        case 'supportAide':
+                            await loadFAQ();
+                            await loadSupportTickets();
+                            break;
+                        case 'communication':
+                            await loadAnnouncements();
+                            await loadMessages();
+                            break;
+                        case 'statistiques':
+                            await loadTeacherStatistics();
+                            break;
+                    }
+                } catch (error) {
+                    console.error(`Erreur chargement ${feature}:`, error);
+                    showError(`Erreur lors du chargement: ${error.message}`);
+                }
+            }, 100);
+        }
+
+        function backToDashboard() {
+            console.log("🔙 Retour au dashboard principal");
+            
+            const dashboard = document.getElementById('teacherDashboard');
+            const featureDetail = document.getElementById('teacherFeatureDetail');
+            const dashboardGrid = dashboard.querySelector('.dashboard-grid');
+            
+            if (!dashboardGrid || !featureDetail) return;
+            
+            dashboardGrid.style.display = 'grid';
+            featureDetail.style.display = 'none';
+            featureDetail.innerHTML = '';
+        }
+
+        // PROFIL ENSEIGNANT 
+
+        async function loadTeacherProfile() {
+            console.log("👤 Chargement du profil enseignant...");
+            
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) throw new Error('Token manquant');
+                
+                const response = await fetch('/api/teacher/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Erreur API: ' + response.status);
+                }
+                
+                const data = await response.json();
+                if (data.success) {
+                    teacherData = data;
+                    updateProfileDisplay();
+                    console.log("✅ Profil chargé");
+                } else {
+                    throw new Error(data.error || 'Erreur inconnue');
+                }
+            } catch (error) {
+                console.warn('⚠️ Erreur chargement profil:', error);
+                // Fallback local
+                teacherData = {
+                    prenom: 'Enseignant',
+                    nom: 'Example',
+                    profile_pic: '/images/default-profile.png',
+                    matiere: 'Mathématiques',
+                    nom_ecole: 'École Example',
+                    contact_info: 'enseignant@example.com',
+                    matricule: 'TCH001',
+                    classes: ['6ème A', '5ème B']
+                };
+                updateProfileDisplay();
+            }
+        }
+
+        function updateProfileDisplay() {
+            const profilePic = document.getElementById('teacherProfilePic');
+            const userName = document.getElementById('teacherUserName');
+            
+            if (profilePic && teacherData.profile_pic) {
+                profilePic.src = teacherData.profile_pic;
+            }
+            
+            if (userName) {
+                const welcomeText = 'Bienvenue';
+                const name = teacherData.prenom && teacherData.nom 
+                    ? `${teacherData.prenom} ${teacherData.nom}`
+                    : 'Enseignant';
+                userName.textContent = `${welcomeText}, ${name}`;
+            }
+        }
+
+        async function generateProfileContent() {
+            const teacher = teacherData || {};
+            
+            return `
+                <div class="feature-header">
+                    <h2>👤 Mon Profil</h2>
+                    <button class="btn btn-secondary" onclick="backToDashboard()">← Retour</button>
+                </div>
+                
+                <div style="display: flex; gap: 20px; margin-bottom: 30px; align-items: center;">
+                    <div style="position: relative;">
+                        <img src="${teacher.profile_pic || '/images/default-profile.png'}" 
+                             alt="Photo de profil"
+                             style="width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--jaune); cursor: pointer; object-fit: cover;"
+                             onclick="changeProfilePicture()">
+                        <button style="position: absolute; bottom: 5px; right: 5px; background: var(--bleu-clair); border: none; border-radius: 50%; width: 30px; height: 30px; color: white; cursor: pointer;"
+                                onclick="changeProfilePicture()">
+                            📷
+                        </button>
+                    </div>
+                    <div>
+                        <h3 style="color: var(--bleu-fonce); margin-bottom: 5px;">${teacher.prenom || ''} ${teacher.nom || ''}</h3>
+                        <p><strong>${teacher.matiere || 'Matière non spécifiée'}</strong></p>
+                        <p>${teacher.nom_ecole || 'École non spécifiée'}</p>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <div class="form-group">
+                        <label>Matricule</label>
+                        <input type="text" class="form-control" value="${teacher.matricule || ''}" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email / Contact</label>
+                        <input type="email" class="form-control" id="profileEmail" value="${teacher.contact_info || ''}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Matière principale</label>
+                        <input type="text" class="form-control" id="profileSubject" value="${teacher.matiere || ''}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Classes assignées</label>
+                        <div id="assignedClasses" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+                            ${teacher.classes ? teacher.classes.map(c => `<span class="btn btn-secondary">${c}</span>`).join('') : 'Aucune classe'}
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px; margin-top: 30px;">
+                        <button class="btn btn-primary" onclick="updateProfile()">💾 Enregistrer</button>
+                        <button class="btn btn-secondary" onclick="changePassword()">🔒 Changer le mot de passe</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function changeProfilePicture() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            
+            input.onchange = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('La photo est trop volumineuse (max 2MB)');
+                    return;
+                }
+                
+                try {
+                    const token = localStorage.getItem('token');
+                    const formData = new FormData();
+                    formData.append('photo', file);
+                    
+                    const response = await fetch('/api/teacher/profile/photo', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: formData
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success) {
+                            document.getElementById('teacherProfilePic').src = data.photoUrl;
+                            showSuccess('Photo de profil mise à jour !');
+                            showFeature('monProfilEnseignant');
+                        }
+                    } else {
+                        throw new Error('Échec de l\'upload');
+                    }
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    showError('Erreur lors de la mise à jour de la photo');
+                }
+            };
+            
+            input.click();
+        }
+
+        async function updateProfile() {
+            const email = document.getElementById('profileEmail').value;
+            const subject = document.getElementById('profileSubject').value;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/teacher/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contact_info: email,
+                        matiere: subject
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        showSuccess('Profil mis à jour avec succès !');
+                        await loadTeacherProfile();
+                    }
+                } else {
+                    throw new Error('Échec de la mise à jour');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors de la mise à jour du profil');
+            }
+        }
+
+        async function changePassword() {
+            const current = prompt('Mot de passe actuel:');
+            if (!current) return;
+            
+            const newPass = prompt('Nouveau mot de passe:');
+            if (!newPass || newPass.length < 6) {
+                alert('Le mot de passe doit contenir au moins 6 caractères');
+                return;
+            }
+            
+            const confirm = prompt('Confirmer le nouveau mot de passe:');
+            if (newPass !== confirm) {
+                alert('Les mots de passe ne correspondent pas');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/user/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        currentPassword: current,
+                        newPassword: newPass,
+                        confirmPassword: confirm
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        showSuccess('Mot de passe changé avec succès !');
+                    }
+                } else {
+                    throw new Error('Échec du changement');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors du changement de mot de passe');
+            }
+        }
+
+        // GESTION DES CLASSES 
+
+        async function loadTeacherClasses() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/teacher/classes', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        teacherClasses = data.classes || [];
+                        renderTeacherClasses();
+                        console.log("✅ Classes chargées:", teacherClasses.length);
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors du chargement des classes');
+            }
+        }
+
+        async function generateClassesContent() {
+            return `
+                <div class="feature-header">
+                    <h2>🏫 Mes Classes</h2>
+                    <button class="btn btn-secondary" onclick="backToDashboard()">← Retour</button>
+                </div>
+                
+                <div class="filter-bar">
+                    <input type="text" class="form-control filter-input" placeholder="Rechercher une classe..." 
+                           onkeyup="filterClasses(this.value)">
+                </div>
+                
+                <div class="class-list" id="teacherClassesList">
+                    <div class="loading">Chargement des classes...</div>
+                </div>
+            `;
+        }
+
+        function renderTeacherClasses() {
+            const container = document.getElementById('teacherClassesList');
+            if (!container) return;
+            
+            if (!teacherClasses || teacherClasses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i>🏫</i>
+                        <h3>Aucune classe assignée</h3>
+                        <p>Vous n'êtes actuellement assigné à aucune classe.</p>
+                        <p>Contactez votre administrateur pour être assigné à une classe.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = teacherClasses.map(classe => `
+                <div class="class-item" onclick="showClassDetails(${classe.id})">
+                    <h3>${classe.code || classe.name}</h3>
+                    <p>${classe.name || classe.code}</p>
+                    <p><strong>${classe.studentCount || 0} élève(s)</strong></p>
+                    <small>Cliquez pour voir les détails et noter les élèves</small>
+                </div>
+            `).join('');
+        }
+
+        function filterClasses(searchTerm) {
+            const items = document.querySelectorAll('.class-item');
+            searchTerm = searchTerm.toLowerCase();
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        }
+
+        async function showClassDetails(classId) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/teacher/classes/${classId}/students`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        renderClassStudents(data.students, data.classInfo);
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors du chargement des élèves');
+            }
+        }
+
+        function renderClassStudents(students, classInfo) {
+            const featureDetail = document.getElementById('teacherFeatureDetail');
+            
+            let studentsHTML = '';
+            if (students && students.length > 0) {
+                students.forEach(student => {
+                    studentsHTML += `
+                        <tr>
+                            <td>${student.nom} ${student.prenom}</td>
+                            <td>
+                                <input type="number" class="note-input" id="note-${student.id}" 
+                                       value="${student.note || ''}" placeholder="Note" 
+                                       min="0" max="20" step="0.5"
+                                       onchange="updateNoteStatus(${student.id})">
+                            </td>
+                            <td>
+                                <button class="btn btn-primary" style="padding: 5px 10px;" onclick="saveStudentGrade(${student.id}, ${classInfo.id})">
+                                    Enregistrer
+                                </button>
+                                <span class="note-status" id="status-${student.id}"></span>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } else {
+                studentsHTML = `<tr><td colspan="3" style="text-align: center; padding: 20px;">Aucun élève dans cette classe</td></tr>`;
+            }
+            
+            featureDetail.innerHTML = `
+                <div class="feature-header">
+                    <h2>🏫 ${classInfo.code} - ${classInfo.nom}</h2>
+                    <div>
+                        <button class="btn btn-primary" onclick="exportClassGrades(${classInfo.id}, '${classInfo.code}')">📤 Exporter les notes</button>
+                        <button class="btn btn-secondary" onclick="showFeature('gestionClasses')">← Retour aux classes</button>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div class="stat-card">
+                        <div class="stat-number">${students.length}</div>
+                        <div class="stat-label">Élèves</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="classAverage">-</div>
+                        <div class="stat-label">Moyenne</div>
+                    </div>
+                </div>
+                
+                <h3>📝 Liste des élèves</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nom et Prénom</th>
+                            <th>Note (sur 20)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${studentsHTML}
+                    </tbody>
+                </table>
+            `;
+            
+            calculateClassStatistics(students);
+        }
+
+        function updateNoteStatus(studentId) {
+            const note = document.getElementById(`note-${studentId}`).value;
+            const status = document.getElementById(`status-${studentId}`);
+            
+            if (note && (note < 0 || note > 20)) {
+                status.textContent = "⚠️ 0-20";
+                status.className = "note-status note-error";
+            } else {
+                status.textContent = "⚠️ Non enregistré";
+                status.className = "note-status note-unsaved";
+            }
+        }
+
+        async function saveStudentGrade(studentId, classId) {
+            const noteInput = document.getElementById(`note-${studentId}`);
+            const note = noteInput.value;
+            const status = document.getElementById(`status-${studentId}`);
+            
+            if (note && (note < 0 || note > 20)) {
+                alert('La note doit être entre 0 et 20');
+                return;
+            }
+            
+            status.textContent = "⏳ Enregistrement...";
+            status.className = "note-status note-unsaved";
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/teacher/students/${studentId}/grades`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        note: note,
+                        classId: classId
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        status.textContent = "✅ Enregistré";
+                        status.className = "note-status note-saved";
+                        showSuccess('Note enregistrée avec succès');
+                    }
+                } else {
+                    throw new Error('Échec de l\'enregistrement');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                status.textContent = "❌ Erreur";
+                status.className = "note-status note-error";
+                showError('Erreur lors de l\'enregistrement de la note');
+            }
+        }
+
+        function calculateClassStatistics(students) {
+            const notes = students
+                .filter(s => s.note !== null && s.note !== undefined && s.note !== '')
+                .map(s => parseFloat(s.note));
+            
+            const container = document.getElementById('classAverage');
+            if (!container) return;
+            
+            if (notes.length > 0) {
+                const average = notes.reduce((a, b) => a + b, 0) / notes.length;
+                container.textContent = average.toFixed(2);
+            } else {
+                container.textContent = "-";
+            }
+        }
+
+        async function exportClassGrades(classId, classCode) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/export/class-grades/${classId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    // Télécharger le fichier
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `notes_${classCode}_${new Date().toISOString().split('T')[0]}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    showSuccess('Export des notes réussi !');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors de l\'export des notes');
+            }
+        }
+
+        // CALENDRIER 
+
+        async function loadSchoolCalendar() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/calendar/visible', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        schoolCalendar = data.events || [];
+                        renderCalendar();
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors du chargement du calendrier');
+            }
+        }
+
+        async function generateCalendarContent() {
+            return `
+                <div class="feature-header">
+                    <h2>📅 Mon Calendrier</h2>
+                    <button class="btn btn-secondary" onclick="backToDashboard()">← Retour</button>
+                </div>
+                
+                <div class="calendar-container">
+                    <div id="calendarContent">
+                        <div class="loading">Chargement du calendrier...</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCalendar() {
+            const container = document.getElementById('calendarContent');
+            if (!container) return;
+            
+            if (!schoolCalendar || schoolCalendar.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i>📅</i>
+                        <h3>Aucun événement prévu</h3>
+                        <p>Il n'y a pas d'événements dans le calendrier pour le moment.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Trier par date
+            const sortedEvents = [...schoolCalendar].sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            container.innerHTML = sortedEvents.map(event => `
+                <div class="calendar-event ${event.type_evenement ? event.type_evenement.toLowerCase() : ''}">
+                    <h4>${event.title || event.titre}</h4>
+                    <p><strong>Date:</strong> ${formatDate(event.date)}</p>
+                    <p><strong>Type:</strong> ${event.type_evenement || event.type || 'Événement'}</p>
+                    ${event.ecole ? `<p><strong>École:</strong> ${event.ecole}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // EXERCICES ET DEVOIRS
+
+        async function loadTeacherExercises() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/teacher/exercises', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        teacherExercises = data.exercises || [];
+                        renderTeacherExercises();
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors du chargement des exercices');
+            }
+        }
+
+        async function generateExercisesContent() {
+            return `
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="switchExerciseTab('myExercises')">Mes exercices</button>
+                    <button class="tab-button" onclick="switchExerciseTab('submissions')">Soumissions</button>
+                </div>
+                
+                <div class="feature-header">
+                    <h2>📝 Exercices et Devoirs</h2>
+                    <div>
+                        <button class="btn btn-primary" onclick="showNewExerciseModal()">➕ Nouvel exercice</button>
+                        <button class="btn btn-secondary" onclick="backToDashboard()">← Retour</button>
+                    </div>
+                </div>
+                
+                <div id="exerciseTabContent">
+                    <div class="tab-content active" id="myExercisesTab">
+                        <div class="loading">Chargement des exercices...</div>
+                    </div>
+                    <div class="tab-content" id="submissionsTab">
+                        <div class="loading">Chargement des soumissions...</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchExerciseTab(tabName) {
+            // Mettre à jour les boutons d'onglet
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Trouver le bouton cliqué
+            const clickedBtn = event.target;
+            clickedBtn.classList.add('active');
+            
+            // Afficher le contenu de l'onglet
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            // Charger les données de l'onglet
+            if (tabName === 'myExercises') {
+                renderTeacherExercises();
+            } else if (tabName === 'submissions') {
+                loadExerciseSubmissions();
+            }
+        }
+
+        function renderTeacherExercises() {
+            const container = document.getElementById('myExercisesTab');
+            if (!container) return;
+            
+            if (!teacherExercises || teacherExercises.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i>📝</i>
+                        <h3>Aucun exercice créé</h3>
+                        <p>Vous n'avez pas encore créé d'exercices.</p>
+                        <button class="btn btn-primary" onclick="showNewExerciseModal()">Créer votre premier exercice</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = teacherExercises.map(exercise => `
+                <div class="exercise-container">
+                    <div class="exercise-header">
+                        <h3>${exercise.titre}</h3>
+                        <div>
+                            <button class="btn btn-primary" onclick="viewExerciseSubmissions(${exercise.id})">📊 Voir les soumissions (${exercise.submissions_count || 0})</button>
+                            <button class="btn btn-danger" onclick="deleteExercise(${exercise.id})">🗑️ Supprimer</button>
+                        </div>
+                    </div>
+                    <p>${exercise.description || 'Aucune description'}</p>
+                    <div style="display: flex; gap: 15px; margin-top: 10px; color: var(--bleu-moyen);">
+                        <span><strong>Classe:</strong> ${exercise.classe || 'Toutes classes'}</span>
+                        <span><strong>Points:</strong> ${exercise.points || 10}</span>
+                        <span><strong>Date limite:</strong> ${exercise.date_limite || 'Aucune'}</span>
+                        <span><strong>Créé le:</strong> ${exercise.date_creation || ''}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showNewExerciseModal() {
+            // Charger les classes pour le select
+            loadClassesForSelect('exerciseClass');
+            
+            // Définir la date limite par défaut (7 jours à partir d'aujourd'hui)
+            const today = new Date();
+            const nextWeek = new Date(today);
+            nextWeek.setDate(today.getDate() + 7);
+            document.getElementById('exerciseDeadline').value = nextWeek.toISOString().split('T')[0];
+            
+            document.getElementById('newExerciseModal').style.display = 'flex';
+        }
+
+        async function createExercise() {
+            const title = document.getElementById('exerciseTitle').value;
+            const description = document.getElementById('exerciseDescription').value;
+            const classeId = document.getElementById('exerciseClass').value;
+            const points = document.getElementById('exercisePoints').value;
+            const deadline = document.getElementById('exerciseDeadline').value;
+            
+            if (!title || !description || !classeId) {
+                showError('Le titre, la description et la classe sont obligatoires');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                
+                const exerciseData = {
+                    titre: title,
+                    description: description,
+                    classe_id: classeId,
+                    points: points,
+                    date_limite: deadline
+                };
+                
+                // Gérer le fichier s'il existe
+                const fileInput = document.getElementById('exerciseFile');
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    
+                    const uploadResponse = await fetch('/api/utils/upload-file', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: formData
+                    });
+                    
+                    if (uploadResponse.ok) {
+                        const uploadData = await uploadResponse.json();
+                        if (uploadData.success) {
+                            exerciseData.fichier_url = uploadData.file_url;
+                        }
+                    }
+                }
+                
+                const response = await fetch('/api/teacher/exercises/create', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(exerciseData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    closeModal('newExerciseModal');
+                    showSuccess('Exercice créé avec succès !');
+                    
+                    // Réinitialiser le formulaire
+                    document.getElementById('exerciseTitle').value = '';
+                    document.getElementById('exerciseDescription').value = '';
+                    document.getElementById('exerciseClass').value = '';
+                    document.getElementById('exercisePoints').value = '10';
+                    document.getElementById('exerciseDeadline').value = '';
+                    document.getElementById('exerciseFile').value = '';
+                    
+                    // Recharger les exercices
+                    showFeature('exercices');
+                } else {
+                    throw new Error(data.error || 'Échec de la création');
+                }
+                
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors de la création de l\'exercice: ' + error.message);
+            }
+        }
+
+        async function viewExerciseSubmissions(exerciseId) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/teacher/exercises/${exerciseId}/submissions`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        exerciseSubmissions = data.submissions || [];
+                        renderExerciseSubmissions(exerciseId, exerciseSubmissions);
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors du chargement des soumissions');
+            }
+        }
+
+        function renderExerciseSubmissions(exerciseId, submissions) {
+            const featureDetail = document.getElementById('teacherFeatureDetail');
+            
+            let submissionsHTML = '';
+            if (submissions && submissions.length > 0) {
+                submissions.forEach(submission => {
+                    submissionsHTML += `
+                        <div class="submission-item">
+                            <div>
+                                <h4>${submission.student_nom}</h4>
+                                <p>Soumis le: ${submission.date_soumission}</p>
+                                <p>Statut: ${submission.status || 'Non noté'}</p>
+                                ${submission.note ? `<p>Note: ${submission.note}/20</p>` : ''}
+                            </div>
+                            <div>
+                                ${submission.fichier_url ? `<button class="btn btn-primary" onclick="downloadResource('${submission.fichier_url}', 'Soumission_${submission.student_nom}')">📥 Voir</button>` : ''}
+                                <button class="btn btn-secondary" onclick="gradeSubmission(${submission.id}, ${exerciseId})">📝 Noter</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                submissionsHTML = `
+                    <div class="empty-state">
+                        <i>📄</i>
+                        <h3>Aucune soumission</h3>
+                        <p>Aucun élève n'a encore soumis cet exercice.</p>
+                    </div>
+                `;
+            }
+            
+            featureDetail.innerHTML = `
+                <div class="feature-header">
+                    <h2>📊 Soumissions de l'exercice</h2>
+                    <button class="btn btn-secondary" onclick="showFeature('exercices')">← Retour aux exercices</button>
+                </div>
+                
+                <div>
+                    ${submissionsHTML}
+                </div>
+            `;
+        }
+
+        async function loadExerciseSubmissions() {
+            const container = document.getElementById('submissionsTab');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i>📊</i>
+                    <h3>Sélectionnez un exercice</h3>
+                    <p>Cliquez sur "Voir les soumissions" pour un exercice spécifique.</p>
+                </div>
+            `;
+        }
+
+        async function gradeSubmission(submissionId, exerciseId) {
+            try {
+                const token = localStorage.getItem('token');
+                // D'abord, récupérer les détails de la soumission
+                const response = await fetch(`/api/teacher/exercises/${exerciseId}/submissions`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        const submission = data.submissions.find(s => s.id === submissionId);
+                        if (submission) {
+                            showGradeSubmissionModal(submission, exerciseId);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors de la notation');
+            }
+        }
+
+        function showGradeSubmissionModal(submission, exerciseId) {
+            const modalContent = `
+                <div class="form-group">
+                    <label>Note sur 20</label>
+                    <input type="number" class="form-control" id="gradeValue" min="0" max="20" step="0.5" value="${submission.note || ''}">
+                </div>
+                <div class="form-group">
+                    <label>Commentaire</label>
+                    <textarea class="form-control" id="gradeComment" rows="3">${submission.commentaire || ''}</textarea>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="saveGrade(${submission.id}, ${exerciseId})">Enregistrer la note</button>
+                    <button class="btn btn-secondary" onclick="closeModal('gradeSubmissionModal')">Annuler</button>
+                </div>
+            `;
+            
+            document.getElementById('gradeSubmissionContent').innerHTML = modalContent;
+            document.getElementById('gradeSubmissionModal').style.display = 'flex';
+        }
+
+        async function saveGrade(submissionId, exerciseId) {
+            const grade = document.getElementById('gradeValue').value;
+            const comment = document.getElementById('gradeComment').value;
+            
+            if (!grade) {
+                showError('La note est obligatoire');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/teacher/exercises/${exerciseId}/grade`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        submission_id: submissionId,
+                        note: grade,
+                        commentaire: comment
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        closeModal('gradeSubmissionModal');
+                        showSuccess('Note enregistrée avec succès !');
+                        await viewExerciseSubmissions(exerciseId); // Recharger les soumissions
+                    }
+                } else {
+                    throw new Error('Échec de l\'enregistrement');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors de l\'enregistrement de la note');
+            }
+        }
+
+        async function deleteExercise(exerciseId) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cet exercice ?')) {
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/teacher/exercises/${exerciseId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        showSuccess('Exercice supprimé avec succès');
+                        await showFeature('exercices');
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors de la suppression de l\'exercice');
+            }
+        }
+
+        // SUPPORT ET AIDE
+
+        async function loadFAQ() {
+            try {
+                const response = await fetch('/api/support/faq');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        faqList = data.faqs || [];
+                        renderFAQ();
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function loadSupportTickets() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/support/requests/teacher', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        supportTickets = data.requests || [];
+                        renderSupportTickets();
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function generateSupportContent() {
+            return `
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="switchSupportTab('faq')">FAQ</button>
+                    <button class="tab-button" onclick="switchSupportTab('myTickets')">Mes demandes</button>
+                    <button class="tab-button" onclick="switchSupportTab('contact')">Contacter le support</button>
+                </div>
+                
+                <div class="feature-header">
+                    <h2>🛠️ Support / Aide</h2>
+                    <button class="btn btn-secondary" onclick="backToDashboard()">← Retour</button>
+                </div>
+                
+                <div id="supportTabContent">
+                    <div class="tab-content active" id="faqTab">
+                        <div class="loading">Chargement de la FAQ...</div>
+                    </div>
+                    <div class="tab-content" id="myTicketsTab">
+                        <div class="loading">Chargement de vos demandes...</div>
+                    </div>
+                    <div class="tab-content" id="contactTab">
+                        <div class="loading">Préparation du formulaire...</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchSupportTab(tabName) {
+            // Mettre à jour les boutons d'onglet
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Utiliser event.target si disponible
+            if (event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                // Sinon, trouver le bouton correspondant au nom de l'onglet
+                const buttons = document.querySelectorAll('.tab-button');
+                buttons.forEach(btn => {
+                    if (btn.textContent.includes(tabName === 'faq' ? 'FAQ' : 
+                                                tabName === 'myTickets' ? 'Mes demandes' : 
+                                                'Contacter')) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+            
+            // Afficher le contenu de l'onglet
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            // Charger les données de l'onglet si nécessaire
+            if (tabName === 'faq') {
+                renderFAQ();
+            } else if (tabName === 'myTickets') {
+                renderSupportTickets();
+            } else if (tabName === 'contact') {
+                renderContactForm();
+            }
+        }
+
+        function renderFAQ() {
+            const container = document.getElementById('faqTab');
+            if (!container) return;
+            
+            if (!faqList || faqList.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i>❓</i>
+                        <h3>Aucune FAQ disponible</h3>
+                        <p>Les questions fréquentes ne sont pas disponibles pour le moment.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = faqList.map(faq => `
+                <div class="faq-item">
+                    <div class="faq-question">${faq.question}</div>
+                    <div class="faq-answer">${faq.reponse}</div>
+                    ${faq.categorie ? `<div style="margin-top: 10px; font-size: 0.8rem; color: var(--bleu-moyen);"><strong>Catégorie:</strong> ${faq.categorie}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderSupportTickets() {
+            const container = document.getElementById('myTicketsTab');
+            if (!container) return;
+            
+            if (!supportTickets || supportTickets.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i>📨</i>
+                        <h3>Aucune demande de support</h3>
+                        <p>Vous n'avez pas encore contacté le support.</p>
+                        <button class="btn btn-primary" onclick="switchSupportTab('contact')">Contacter le support</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = supportTickets.map(ticket => `
+                <div class="message-item ${ticket.lu ? '' : 'unread'}">
+                    <h4>${ticket.sujet || ticket.subject}</h4>
+                    <p>${ticket.message || 'Aucun message'}</p>
+                    <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.9rem; color: var(--bleu-moyen);">
+                        <span>Date: ${ticket.date}</span>
+                        <span>Statut: ${ticket.lu ? (ticket.repondu ? 'Répondu' : 'Lu') : 'Non lu'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderContactForm() {
+            const container = document.getElementById('contactTab');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <div class="support-form">
+                    <div class="form-group">
+                        <label>Sujet *</label>
+                        <input type="text" class="form-control" id="supportSubjectInput" placeholder="Sujet de votre demande">
+                    </div>
+                    <div class="form-group">
+                        <label>Message *</label>
+                        <textarea class="form-control" id="supportMessageInput" rows="6" placeholder="Décrivez votre problème ou question..."></textarea>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="submitSupportTicket()">Envoyer la demande</button>
+                        <button class="btn btn-secondary" onclick="switchSupportTab('faq')">Voir la FAQ</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function submitSupportTicket() {
+            // Essayer d'abord le formulaire dans l'onglet
+            let subject = document.getElementById('supportSubjectInput')?.value;
+            let message = document.getElementById('supportMessageInput')?.value;
+            
+            // Si non trouvé, essayer le modal
+            if (!subject || !message) {
+                subject = document.getElementById('supportSubject')?.value;
+                message = document.getElementById('supportMessage')?.value;
+            }
+            
+            if (!subject || !message) {
+                showError('Le sujet et le message sont obligatoires');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                
+                const response = await fetch('/api/support/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sujet: subject,
+                        message: message
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Fermer le modal s'il existe
+                    const supportModal = document.getElementById('supportModal');
+                    if (supportModal && supportModal.style.display === 'flex') {
+                        closeModal('supportModal');
+                    }
+                    
+                    showSuccess('Demande envoyée avec succès !');
+                    
+                    // Basculer vers l'onglet "Mes demandes"
+                    setTimeout(() => {
+                        switchSupportTab('myTickets');
+                        // Recharger les tickets
+                        renderSupportTickets();
+                    }, 1000);
+                } else {
+                    throw new Error(data.error || 'Erreur lors de l\'envoi');
+                }
+                
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors de l\'envoi de la demande: ' + error.message);
+            }
+        }
+
+        // COMMUNICATION
+
+        async function loadAnnouncements() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/announcements/visible', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        announcements = data.announcements || [];
+                        renderAnnouncements();
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function loadMessages() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/messages', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        messages = data.messages || [];
+                        renderMessages();
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function generateCommunicationContent() {
+            return `
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="switchCommunicationTab('announcements')">Annonces</button>
+                    <button class="tab-button" onclick="switchCommunicationTab('messages')">Messages</button>
+                    <button class="tab-button" onclick="switchCommunicationTab('newMessage')">Nouveau message</button>
+                </div>
+                
+                <div class="feature-header">
+                    <h2>💬 Communication</h2>
+                    <button class="btn btn-secondary" onclick="backToDashboard()">← Retour</button>
+                </div>
+                
+                <div id="communicationTabContent">
+                    <div class="tab-content active" id="announcementsTab">
+                        <div class="loading">Chargement des annonces...</div>
+                    </div>
+                    <div class="tab-content" id="messagesTab">
+                        <div class="loading">Chargement des messages...</div>
+                    </div>
+                    <div class="tab-content" id="newMessageTab">
+                        <div class="loading">Préparation du formulaire...</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchCommunicationTab(tabName) {
+            // Mettre à jour les boutons d'onglet
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Utiliser event.target si disponible
+            if (event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                // Sinon, trouver le bouton correspondant au nom de l'onglet
+                const buttons = document.querySelectorAll('.tab-button');
+                buttons.forEach(btn => {
+                    if (btn.textContent.includes(tabName === 'announcements' ? 'Annonces' : 
+                                                tabName === 'messages' ? 'Messages' : 
+                                                'Nouveau message')) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+            
+            // Afficher le contenu de l'onglet
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            // Charger les données de l'onglet si nécessaire
+            if (tabName === 'announcements') {
+                renderAnnouncements();
+            } else if (tabName === 'messages') {
+                renderMessages();
+            } else if (tabName === 'newMessage') {
+                renderNewMessageForm();
+            }
+        }
+
+        function renderAnnouncements() {
+            const container = document.getElementById('announcementsTab');
+            if (!container) return;
+            
+            if (!announcements || announcements.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i>📢</i>
+                        <h3>Aucune annonce</h3>
+                        <p>Il n'y a pas d'annonces pour le moment.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = announcements.map(ann => `
+                <div class="announcement-item ${ann.priority === 'high' ? 'priority-high' : ann.priority === 'medium' ? 'priority-medium' : ''}">
+                    <h4>${ann.titre}</h4>
+                    <p>${ann.contenu}</p>
+                    <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.9rem; color: var(--bleu-moyen);">
+                        <span>📅 ${ann.date}</span>
+                        <span>👤 ${ann.auteur_nom}</span>
+                        ${ann.ecole_nom ? `<span>🏫 ${ann.ecole_nom}</span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('messagesTab');
+            if (!container) return;
+            
+            if (!messages || messages.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i>📨</i>
+                        <h3>Aucun message</h3>
+                        <p>Vous n'avez pas de messages.</p>
+                        <button class="btn btn-primary" onclick="switchCommunicationTab('newMessage')">Écrire un message</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = messages.map(msg => `
+                <div class="message-item ${msg.is_read ? '' : 'unread'}">
+                    <h4>${msg.subject}</h4>
+                    <p>${msg.content.substring(0, 200)}${msg.content.length > 200 ? '...' : ''}</p>
+                    <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.9rem; color: var(--bleu-moyen);">
+                        <span>${msg.direction === 'incoming' ? 'De: ' + msg.sender_name : 'À: ' + msg.recipient_name}</span>
+                        <span>📅 ${msg.date}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderNewMessageForm() {
+            const container = document.getElementById('newMessageTab');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <div class="support-form">
+                    <div class="form-group">
+                        <label>Type de destinataire</label>
+                        <select class="form-control" id="messageRecipientTypeForm" onchange="loadRecipientsForForm()">
+                            <option value="">Sélectionner un type</option>
+                            <option value="classe">Classe entière</option>
+                            <option value="eleve">Élève spécifique</option>
+                            <option value="admin">Administrateur</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="recipientSelectContainerForm" style="display: none;">
+                        <label id="recipientLabelForm"></label>
+                        <select class="form-control" id="messageRecipientForm">
+                            <option value="">Chargement...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sujet *</label>
+                        <input type="text" class="form-control" id="messageSubjectForm" placeholder="Sujet du message" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message *</label>
+                        <textarea class="form-control" id="messageContentForm" rows="6" placeholder="Votre message..." required></textarea>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="sendMessageFromForm()">📤 Envoyer</button>
+                        <button class="btn btn-secondary" onclick="switchCommunicationTab('messages')">Voir mes messages</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadRecipients() {
+            const type = document.getElementById('messageRecipientType').value;
+            const container = document.getElementById('recipientSelectContainer');
+            const label = document.getElementById('recipientLabel');
+            const select = document.getElementById('messageRecipient');
+            
+            await loadRecipientsCommon(type, container, label, select);
+        }
+
+        async function loadRecipientsForForm() {
+            const type = document.getElementById('messageRecipientTypeForm').value;
+            const container = document.getElementById('recipientSelectContainerForm');
+            const label = document.getElementById('recipientLabelForm');
+            const select = document.getElementById('messageRecipientForm');
+            
+            await loadRecipientsCommon(type, container, label, select);
+        }
+
+        async function loadRecipientsCommon(type, container, label, select) {
+            if (!type) {
+                if (container) container.style.display = 'none';
+                return;
+            }
+            
+            if (container) container.style.display = 'block';
+            if (select) select.innerHTML = '<option value="">Chargement...</option>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                
+                const response = await fetch('/api/teacher/messages/recipients', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Erreur lors du chargement des destinataires');
+                }
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    throw new Error(data.error || 'Erreur lors du chargement');
+                }
+                
+                if (label) {
+                    if (type === 'classe') {
+                        label.textContent = 'Sélectionner une classe';
+                    } else if (type === 'eleve') {
+                        label.textContent = 'Sélectionner un élève';
+                    } else if (type === 'admin') {
+                        label.textContent = 'Administrateur';
+                    }
+                }
+                
+                if (select) {
+                    select.innerHTML = '<option value="">Sélectionner...</option>';
+                    
+                    if (type === 'classe' && data.recipients && data.recipients.classes) {
+                        data.recipients.classes.forEach(classe => {
+                            const option = document.createElement('option');
+                            option.value = classe.id;
+                            option.textContent = `${classe.name} (${classe.code})`;
+                            select.appendChild(option);
+                        });
+                    } 
+                    else if (type === 'eleve' && data.recipients && data.recipients.students) {
+                        data.recipients.students.forEach(student => {
+                            const option = document.createElement('option');
+                            option.value = student.id;
+                            option.textContent = `${student.name} - ${student.classe}`;
+                            select.appendChild(option);
+                        });
+                    } 
+                    else if (type === 'admin' && data.recipients && data.recipients.admins) {
+                        data.recipients.admins.forEach(admin => {
+                            const option = document.createElement('option');
+                            option.value = admin.id;
+                            option.textContent = `${admin.name} (${admin.role})`;
+                            select.appendChild(option);
+                        });
+                    } 
+                    else {
+                        select.innerHTML = '<option value="">Aucun destinataire disponible</option>';
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Erreur chargement destinataires:', error);
+                if (select) {
+                    select.innerHTML = '<option value="">Erreur de chargement</option>';
+                }
+                showError('Impossible de charger les destinataires');
+            }
+        }
+
+        async function sendMessage() {
+            const type = document.getElementById('messageRecipientType').value;
+            const recipientSelect = document.getElementById('messageRecipient');
+            const subjectInput = document.getElementById('messageSubject');
+            const contentTextarea = document.getElementById('messageContent');
+            
+            await sendMessageCommon(type, recipientSelect, subjectInput, contentTextarea, 'newMessageModal');
+        }
+
+        async function sendMessageFromForm() {
+            const type = document.getElementById('messageRecipientTypeForm').value;
+            const recipientSelect = document.getElementById('messageRecipientForm');
+            const subjectInput = document.getElementById('messageSubjectForm');
+            const contentTextarea = document.getElementById('messageContentForm');
+            
+            await sendMessageCommon(type, recipientSelect, subjectInput, contentTextarea);
+        }
+
+        async function sendMessageCommon(type, recipientSelect, subjectInput, contentTextarea, modalId) {
+            if (!type || !recipientSelect || !subjectInput || !contentTextarea) {
+                showError('Veuillez remplir tous les champs');
+                return;
+            }
+            
+            const recipient = recipientSelect.value;
+            const subject = subjectInput.value.trim();
+            const content = contentTextarea.value.trim();
+            
+            if (!recipient || !subject || !content) {
+                showError('Veuillez remplir tous les champs');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                
+                // Préparer les données pour l'API
+                const messageData = {
+                    recipient_type: type,
+                    recipient_id: recipient,
+                    subject: subject,
+                    content: content
+                };
+                
+                const response = await fetch('/api/teacher/messages/send', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(messageData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (modalId) {
+                        closeModal(modalId);
+                        // Réinitialiser le formulaire
+                        const recipientType = document.getElementById('messageRecipientType');
+                        const container = document.getElementById('recipientSelectContainer');
+                        if (recipientType) recipientType.value = '';
+                        if (container) container.style.display = 'none';
+                        if (subjectInput) subjectInput.value = '';
+                        if (contentTextarea) contentTextarea.value = '';
+                    }
+                    showSuccess(data.message || 'Message envoyé avec succès !');
+                    
+                    // Dans le formulaire d'onglet
+                    if (!modalId) {
+                        switchCommunicationTab('messages');
+                    }
+                } else {
+                    throw new Error(data.error || 'Erreur lors de l\'envoi');
+                }
+                
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors de l\'envoi du message: ' + error.message);
+            }
+        }
+
+        // STATISTIQUES
+
+        async function loadTeacherStatistics() {
+            try {
+                const token = localStorage.getItem('token');
+                
+                const response = await fetch('/api/teacher/statistics', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderStatistics(data.statistics || data.summary);
+                } else {
+                    throw new Error(data.error || 'Erreur lors du chargement');
+                }
+                
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors du chargement des statistiques: ' + error.message);
+            }
+        }
+
+        async function generateStatisticsContent() {
+            return `
+                <div class="feature-header">
+                    <h2>📊 Statistiques</h2>
+                    <div>
+                        <button class="btn btn-primary" onclick="exportStatistics()">📤 Exporter les statistiques</button>
+                        <button class="btn btn-secondary" onclick="backToDashboard()">← Retour</button>
+                    </div>
+                </div>
+                
+                <div id="statisticsContent">
+                    <div class="loading">Chargement des statistiques...</div>
+                </div>
+            `;
+        }
+
+        function renderStatistics(summary) {
+            const container = document.getElementById('statisticsContent');
+            if (!container) return;
+            
+            if (!summary) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i>📊</i>
+                        <h3>Aucune statistique disponible</h3>
+                        <p>Les statistiques ne sont pas disponibles pour le moment.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let averageGradesHTML = '';
+            if (summary.average_grades && Object.keys(summary.average_grades).length > 0) {
+                averageGradesHTML = `
+                    <div class="setting-group">
+                        <h3 class="setting-title">📈 Moyennes par classe</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
+                            ${Object.entries(summary.average_grades).map(([classCode, data]) => `
+                                <div class="stat-card">
+                                    <div class="stat-number">${data.average || 0}</div>
+                                    <div class="stat-label">${classCode}</div>
+                                    <small>${data.count || 0} notes</small>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                    <div class="stat-card">
+                        <div class="stat-number">${summary.total_classes || 0}</div>
+                        <div class="stat-label">Classes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${summary.total_students || 0}</div>
+                        <div class="stat-label">Élèves</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${summary.total_exercises || 0}</div>
+                        <div class="stat-label">Exercices</div>
+                    </div>
+                </div>
+                
+                ${averageGradesHTML}
+            `;
+        }
+
+        async function exportStatistics() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/teacher/statistics/export', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    // Télécharger le fichier
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `statistiques_enseignant_${new Date().toISOString().split('T')[0]}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    showSuccess('Export des statistiques réussi !');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur lors de l\'export des statistiques');
+            }
+        }
+
+        // FONCTIONS UTILITAIRES 
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function showSuccess(message) {
+            // Créer une notification de succès
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success';
+            alert.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span>✅</span>
+                    <span>${message}</span>
+                </div>
+            `;
+            alert.style.position = 'fixed';
+            alert.style.top = '20px';
+            alert.style.right = '20px';
+            alert.style.zIndex = '10000';
+            alert.style.maxWidth = '400px';
+            
+            document.body.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        function showError(message) {
+            // Créer une notification d'erreur
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-error';
+            alert.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span>❌</span>
+                    <span>${message}</span>
+                </div>
+            `;
+            alert.style.position = 'fixed';
+            alert.style.top = '20px';
+            alert.style.right = '20px';
+            alert.style.zIndex = '10000';
+            alert.style.maxWidth = '400px';
+            
+            document.body.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Gestion des erreurs globales
+        window.addEventListener('error', function(e) {
+            console.error("❌ Erreur globale:", e.error);
+        });
+
+        window.addEventListener('unhandledrejection', function(e) {
+            console.error("❌ Promesse non capturée:", e.reason);
+        });
+
+        console.log("✅ Script chargé et prêt");
+    </script>
+     <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'fr',
+                // On inclut les langues les plus courantes pour accélérer le chargement
+                includedLanguages: 'fr,en,sw,ln,kg,lua,zh-CN,ru,es,ar,de,pt,it',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <style>
+        /* Force le menu Google à être visible et propre */
+        .goog-te-gadget-simple {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid #444 !important;
+            padding: 6px !important;
+            border-radius: 4px !important;
+            cursor: pointer !important;
+            display: block !important;
+            width: 100% !important;
+        }
+        .goog-te-gadget-icon { display: none !important; } /* Cache le logo Google */
+        .goog-te-menu-value span { color: white !important; font-size: 13px !important; }
+        
+        /* Cache la barre de suggestion Google en haut */
+        .goog-te-banner-frame.skiptranslate { display: none !important; }
+        body { top: 0px !important; }
+        /* Conteneur de la section langue dans le menu */
+        .menu-section#language-section {
+            max-height: 200px; /* Hauteur maximale avant l'apparition du scroll */
+            overflow-y: auto;  /* Active la barre de défilement verticale */
+            padding-right: 5px; /* Espace pour la barre de défilement */
+        }
+   </style>
+
+</body>
+</html>
